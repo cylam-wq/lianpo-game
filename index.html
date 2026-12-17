@@ -1443,11 +1443,16 @@
 
     // 產生雙路徑候選清單（自訂上傳 > ./assets/ > ./images/）
     function getCandidateSrcs(key) {
-      if (customAssets[key]) return [customAssets[key]];
-      const p = DEFAULT_ASSETS[key] || "";
-      if (!p) return [];
-      return [p, p.replace("./assets/", "./images/")];
-    }
+  if (customAssets[key]) return [customAssets[key]];
+  const p = DEFAULT_ASSETS[key] || "";
+  if (!p) return [];
+  const imgPath = p.replace("./assets/", "./images/");
+  return [
+    imgPath,
+    imgPath.replace(".jpg", ".jpeg"),
+    p
+  ];
+}
 
     function loadImgWithFallback(imgEl, key, onOk, onFail) {
       const cands = getCandidateSrcs(key);
