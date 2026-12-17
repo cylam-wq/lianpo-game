@@ -1,0 +1,3372 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>廉頗藺相如列傳：無雙逆轉</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       一、秦漢宮廷暗黑鎏金核心色票與全域排版設定
+       ========================================================= */
+    :root {
+      --bg-obsidian: #110D0A;
+      --gold-bronze: #C59B27;
+      --gold-bright: #E8C96D;
+      --crimson: #991B1B;
+      --crimson-bright: #DC2626;
+      --parchment: #EAE0CC;
+      --parchment-dim: #C7B99D;
+      --panel-bg: rgba(17, 13, 10, 0.92);
+      --font-serif: 'Noto Serif TC', serif;
+      --font-brush: 'Ma Shan Zheng', cursive;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-obsidian);
+      color: var(--parchment);
+      font-family: var(--font-serif);
+      user-select: none;
+    }
+    /* 中文內文強制左右對齊與優雅行距 */
+    .justify-text {
+      text-align: justify;
+      text-justify: inter-ideograph;
+      line-height: 1.85;
+      word-break: break-word;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #110D0A; }
+    ::-webkit-scrollbar-thumb { background: rgba(197, 155, 39, 0.5); border-radius: 4px; }
+
+    /* =========================================================
+       二、五層全幅主舞台架構 (#stage)
+       ========================================================= */
+    #stage {
+      width: 100vw;
+      height: 100dvh;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #2b1d12 0%, #150e0a 65%, #0b0806 100%);
+    }
+    #stage.shake {
+      animation: stageShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes stageShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-11px, -6px, 0); }
+      30% { transform: translate3d(11px, 6px, 0); }
+      45% { transform: translate3d(-8px, 4px, 0); }
+      60% { transform: translate3d(8px, -5px, 0); }
+      75% { transform: translate3d(-4px, 3px, 0); }
+    }
+
+    /* Z-INDEX 1：全幅背景與事件大圖層 */
+    #layer-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      background: radial-gradient(ellipse at top, #312014 0%, #17100b 58%, #0c0907 100%);
+    }
+    #bg-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.65s ease;
+      transform-origin: center center;
+      animation: kenBurns 22s ease-in-out infinite alternate;
+    }
+    #bg-image.loaded { opacity: 1; }
+    @keyframes kenBurns {
+      0% { transform: scale(1.0) translate(0, 0); }
+      100% { transform: scale(1.06) translate(-0.8%, -0.5%); }
+    }
+
+    /* Z-INDEX 5：全屏動態粒子與電影暗角層 */
+    #layer-atmosphere {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .vignette-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(17,13,10,0.02) 38%, rgba(17,13,10,0.74) 100%);
+    }
+
+    /* Z-INDEX 10：左右雙側半身人物立繪層（主舞台載入失敗時直接隱藏，絕不顯示干擾文字） */
+    #layer-characters {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 3vw;
+      transition: opacity 0.45s ease;
+    }
+    #layer-characters.event-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .char-slot {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      height: 100%;
+      width: 44vw;
+      padding-bottom: 18vh;
+      transition: filter 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .char-slot.speaking {
+      filter: brightness(1.08) saturate(1.06) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.78));
+      z-index: 2;
+    }
+    .char-slot.speaking .char-img.loaded {
+      animation: charIdle 3.8s ease-in-out infinite;
+    }
+    .char-slot.dimmed {
+      filter: brightness(0.46) saturate(0.72) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
+      transform: scale(0.94);
+      z-index: 1;
+    }
+    @keyframes charIdle {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.008); }
+    }
+    @keyframes slideInLeft {
+      0% { opacity: 0; transform: translateX(-28px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInRight {
+      0% { opacity: 0; transform: translateX(28px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    .char-img {
+      max-height: 72vh;
+      max-width: 44vw;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: none;
+    }
+    .char-img.loaded { display: block; }
+    .char-img.enter-left { animation: slideInLeft 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .char-img.enter-right { animation: slideInRight 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    /* 立繪黑底柔化融合模式（預設開啟，消除純黑底色邊緣） */
+    .char-img.blend-soft {
+      mix-blend-mode: lighten;
+      filter: brightness(1.06) contrast(1.04);
+      -webkit-mask-image: radial-gradient(ellipse 78% 86% at 50% 46%, #000 62%, transparent 100%);
+      mask-image: radial-gradient(ellipse 78% 86% at 50% 46%, #000 62%, transparent 100%);
+    }
+
+    /* Z-INDEX 20：互動特效層（速度線、印章、玉碎、血光、三大青銅放大鏡搜證） */
+    #layer-fx {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #damage-flash {
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 115px 40px rgba(153, 27, 27, 0.92);
+      background: rgba(153, 27, 27, 0.22);
+      opacity: 0;
+    }
+    #damage-flash.active { animation: damagePulse 0.65s ease-out forwards; }
+    @keyframes damagePulse {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    #speedlines {
+      position: absolute;
+      inset: -12%;
+      opacity: 0;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(153, 27, 27, 0.42) 0deg 2.2deg,
+        transparent 2.2deg 8deg,
+        rgba(220, 38, 38, 0.22) 8deg 9.5deg,
+        transparent 9.5deg 16deg
+      );
+      mask-image: radial-gradient(circle, transparent 26%, black 75%);
+      -webkit-mask-image: radial-gradient(circle, transparent 26%, black 75%);
+      transition: opacity 0.2s ease;
+    }
+    #speedlines.active {
+      opacity: 1;
+      animation: speedSpin 0.28s linear infinite;
+    }
+    @keyframes speedSpin {
+      0% { transform: rotate(0deg) scale(1.06); }
+      100% { transform: rotate(15deg) scale(1.09); }
+    }
+    #stamp-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #stamp-overlay.active {
+      animation: stampSlam 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .stamp-box {
+      font-family: var(--font-brush);
+      font-size: clamp(2.8rem, 8vw, 6rem);
+      color: var(--parchment);
+      background: linear-gradient(135deg, rgba(153, 27, 27, 0.95), rgba(105, 16, 16, 0.97));
+      border: 4px solid var(--gold-bright);
+      padding: 14px 40px;
+      border-radius: 12px;
+      letter-spacing: 0.14em;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 0 0 4px rgba(153, 27, 27, 0.55), 0 22px 55px rgba(0, 0, 0, 0.88);
+      transform: rotate(-4deg);
+    }
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(2.4) rotate(-12deg); }
+      18% { opacity: 1; transform: scale(0.94) rotate(-3deg); }
+      28% { transform: scale(1.02) rotate(-4deg); }
+      78% { opacity: 1; transform: scale(1) rotate(-4deg); }
+      100% { opacity: 0; transform: scale(1.08) rotate(-4deg); }
+    }
+
+    /* =========================================================
+       三、三大青銅鏤空放大鏡現場搜證覆蓋層
+       ========================================================= */
+    #clue-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 8, 6, 0.95);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      padding: 62px 14px 14px;
+      z-index: 25;
+    }
+    #clue-overlay.active { display: flex; }
+    .clue-header {
+      max-width: 960px;
+      width: 95%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .clue-title {
+      font-family: var(--font-brush);
+      font-size: clamp(1.4rem, 3vw, 2.05rem);
+      color: var(--gold-bright);
+      letter-spacing: 0.08em;
+    }
+    .clue-sub {
+      font-size: 0.86rem;
+      color: var(--parchment-dim);
+      margin-top: 2px;
+    }
+    .clue-checklist {
+      max-width: 960px;
+      width: 95%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .clue-progress-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(153, 27, 27, 0.72);
+      border: 1px solid var(--gold-bright);
+      color: var(--parchment);
+    }
+    .clue-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(25, 18, 13, 0.9);
+      border: 1px solid rgba(197, 155, 39, 0.45);
+      color: var(--parchment-dim);
+      transition: all 0.25s ease;
+    }
+    .clue-chip.found {
+      background: rgba(20, 83, 45, 0.65);
+      border-color: #4ade80;
+      color: #dcfce7;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.3);
+    }
+    .clue-canvas-wrap {
+      position: relative;
+      width: min(94vw, 960px);
+      aspect-ratio: 16 / 9;
+      max-height: 60vh;
+      border: 2px solid var(--gold-bronze);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.88);
+      cursor: none;
+      background: #140f0b;
+    }
+    #clue-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #clue-hint-banner {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(153, 27, 27, 0.94);
+      border: 1.5px solid var(--gold-bright);
+      color: var(--parchment);
+      padding: 7px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      box-shadow: 0 0 24px rgba(232, 201, 109, 0.6);
+      white-space: nowrap;
+    }
+    #clue-hint-banner.found {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+    #clue-found-card {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(90%, 620px);
+      background: rgba(17, 13, 10, 0.94);
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 10px;
+      padding: 10px 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.85);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    #clue-found-card.visible { opacity: 1; }
+    #clue-found-card strong { color: var(--gold-bright); font-size: 0.92rem; }
+    #clue-found-card p { font-size: 0.84rem; color: var(--parchment); margin-top: 3px; }
+
+    /* Z-INDEX 30：頂部 HUD 與底部卷軸對話／選項層 */
+    #layer-ui {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #top-hud {
+      pointer-events: auto;
+      width: 100%;
+      padding: 10px 16px;
+      background: linear-gradient(180deg, rgba(17, 13, 10, 0.94) 0%, rgba(17, 13, 10, 0.5) 85%, transparent 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chapter-pill {
+      background: rgba(153, 27, 27, 0.9);
+      border: 1px solid var(--gold-bronze);
+      color: var(--parchment);
+      padding: 4px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .round-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      letter-spacing: 0.04em;
+    }
+    /* 5 塊發光 SVG 和氏璧玉珮 */
+    .jade-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(17, 13, 10, 0.78);
+      border: 1px solid rgba(197, 155, 39, 0.5);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .jade-token {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 6px rgba(200, 223, 186, 0.75));
+      transition: transform 0.35s ease, opacity 0.35s ease, filter 0.35s ease;
+    }
+    .jade-token.broken {
+      opacity: 0.2;
+      filter: grayscale(1);
+      transform: scale(0.8);
+    }
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hud-btn {
+      background: rgba(24, 18, 13, 0.88);
+      border: 1px solid rgba(197, 155, 39, 0.55);
+      color: var(--parchment);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: var(--font-serif);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .hud-btn:hover {
+      background: rgba(197, 155, 39, 0.24);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      transform: translateY(-1px);
+    }
+    .hud-btn.accent {
+      background: rgba(153, 27, 27, 0.84);
+      border-color: var(--gold-bright);
+    }
+    .hud-btn.accent:hover { background: rgba(185, 28, 28, 0.94); }
+
+    /* 底部受限寬度黑漆雙金框卷軸對話區 */
+    #bottom-container {
+      pointer-events: auto;
+      max-width: 1100px;
+      width: 92%;
+      margin: 0 auto 14px auto;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+    #bottom-container.collapsed .dialogue-body,
+    #bottom-container.collapsed #press-hint,
+    #bottom-container.collapsed #round-clear-box,
+    #bottom-container.collapsed #options-grid {
+      display: none !important;
+    }
+    .dialogue-box {
+      position: relative;
+      background: linear-gradient(180deg, rgba(22, 16, 12, 0.94) 0%, rgba(15, 11, 8, 0.97) 100%);
+      border: 2px solid var(--gold-bronze);
+      border-radius: 12px;
+      padding: 15px 22px 14px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(232, 201, 109, 0.22);
+    }
+    .dialogue-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .speaker-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #991B1B 0%, #6E1111 100%);
+      border: 1.5px solid var(--gold-bright);
+      color: var(--parchment);
+      padding: 4px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: 0.08em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+    }
+    .speaker-role-tag {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: rgba(234, 224, 204, 0.85);
+      border-left: 1px solid rgba(234, 224, 204, 0.4);
+      padding-left: 8px;
+    }
+    .dialogue-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mini-btn {
+      background: rgba(197, 155, 39, 0.14);
+      border: 1px solid rgba(197, 155, 39, 0.52);
+      color: var(--gold-bright);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--font-serif);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mini-btn:hover { background: rgba(197, 155, 39, 0.3); }
+    .dialogue-body {
+      min-height: 54px;
+      max-height: 16vh;
+      overflow-y: auto;
+      font-size: clamp(0.94rem, 1.3vw, 1.06rem);
+      color: var(--parchment);
+      cursor: pointer;
+      padding-right: 4px;
+    }
+    #press-hint {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-left: 3px solid var(--gold-bright);
+      background: rgba(197, 155, 39, 0.13);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.88rem;
+      color: var(--gold-bright);
+      display: none;
+    }
+    #press-hint.visible { display: block; }
+    #round-clear-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: rgba(26, 20, 14, 0.95);
+      border: 1.5px solid var(--gold-bronze);
+      border-radius: 10px;
+      display: none;
+    }
+    #round-clear-box.visible { display: block; }
+    .clear-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .clear-badge {
+      background: var(--gold-bronze);
+      color: #110D0A;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 4px;
+    }
+    /* 2x2 策略選項網格 */
+    #options-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .option-btn {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(35, 25, 18, 0.93) 0%, rgba(22, 16, 12, 0.97) 100%);
+      border: 1.5px solid rgba(197, 155, 39, 0.55);
+      border-radius: 10px;
+      padding: 10px 13px;
+      color: var(--parchment);
+      font-family: var(--font-serif);
+      font-size: clamp(0.86rem, 1.12vw, 0.96rem);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--gold-bright);
+      background: linear-gradient(180deg, rgba(153, 27, 27, 0.35) 0%, rgba(35, 25, 18, 0.96) 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+    .option-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .option-btn.wrong-locked {
+      border-color: rgba(220, 38, 38, 0.78);
+      background: rgba(85, 18, 18, 0.55);
+      text-decoration: line-through;
+      color: #fca5a5;
+    }
+    .opt-key {
+      flex-shrink: 0;
+      width: 25px;
+      height: 25px;
+      border-radius: 6px;
+      background: rgba(197, 155, 39, 0.22);
+      border: 1px solid var(--gold-bronze);
+      color: var(--gold-bright);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .opt-text {
+      flex: 1;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    /* =========================================================
+       四、首頁封面、湯鑊之刑結局、側邊目錄與各類彈窗
+       ========================================================= */
+    .full-screen-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(11, 8, 6, 0.9);
+      backdrop-filter: blur(4px);
+    }
+    .full-screen-modal.active { display: flex; }
+    .title-card {
+      max-width: 780px;
+      width: 94%;
+      background: linear-gradient(180deg, rgba(24, 18, 13, 0.96) 0%, rgba(14, 10, 8, 0.98) 100%);
+      border: 2px solid var(--gold-bronze);
+      border-radius: 16px;
+      padding: 30px 28px;
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.92);
+    }
+    .game-main-title {
+      font-family: var(--font-brush);
+      font-size: clamp(2.4rem, 6vw, 4.1rem);
+      color: var(--gold-bright);
+      letter-spacing: 0.12em;
+      text-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
+      margin-bottom: 6px;
+    }
+    .game-subtitle {
+      font-size: 0.96rem;
+      color: var(--crimson-bright);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      margin-bottom: 16px;
+    }
+    .title-features {
+      background: rgba(17, 13, 10, 0.72);
+      border: 1px solid rgba(197, 155, 39, 0.35);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      font-size: 0.9rem;
+      color: var(--parchment-dim);
+      text-align: left;
+    }
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .primary-btn {
+      background: linear-gradient(135deg, #991B1B 0%, #7F1D1D 100%);
+      border: 2px solid var(--gold-bright);
+      color: var(--parchment);
+      padding: 11px 24px;
+      border-radius: 10px;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(153, 27, 27, 0.55);
+    }
+    .secondary-btn {
+      background: rgba(24, 18, 13, 0.9);
+      border: 1.5px solid var(--gold-bronze);
+      color: var(--gold-bright);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: var(--font-serif);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .secondary-btn:hover { background: rgba(197, 155, 39, 0.18); }
+
+    /* 湯鑊之刑 Game Over */
+    #gameover-screen { background: #110504; }
+    #gameover-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.65;
+      filter: contrast(1.1) saturate(1.2);
+      display: none;
+    }
+    #gameover-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .gameover-content {
+      position: relative;
+      z-index: 2;
+      max-width: 720px;
+      width: 92%;
+      background: rgba(17, 9, 7, 0.86);
+      border: 2px solid var(--crimson-bright);
+      border-radius: 14px;
+      padding: 30px 24px;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(153, 27, 27, 0.7);
+    }
+    .gameover-verdict {
+      font-family: var(--font-brush);
+      font-size: clamp(2.3rem, 5.5vw, 3.7rem);
+      color: #fca5a5;
+      letter-spacing: 0.12em;
+      margin-bottom: 12px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
+    }
+
+    /* 通用彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(10, 8, 6, 0.85);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-panel {
+      width: min(96vw, 980px);
+      max-height: 89vh;
+      background: #17110D;
+      border: 2px solid var(--gold-bronze);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 22px 65px rgba(0, 0, 0, 0.92);
+    }
+    .modal-head {
+      padding: 13px 18px;
+      background: rgba(153, 27, 27, 0.25);
+      border-bottom: 1px solid rgba(197, 155, 39, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .modal-title {
+      font-family: var(--font-brush);
+      font-size: 1.65rem;
+      color: var(--gold-bright);
+      letter-spacing: 0.08em;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid rgba(197, 155, 39, 0.35);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* 素材管理網格與零破圖玄黑鎏金佔位框 */
+    .drop-zone {
+      border: 2px dashed var(--gold-bronze);
+      border-radius: 10px;
+      padding: 15px;
+      text-align: center;
+      background: rgba(197, 155, 39, 0.08);
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .drop-zone.dragover { background: rgba(197, 155, 39, 0.24); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+    }
+    .asset-card {
+      background: rgba(25, 19, 14, 0.92);
+      border: 1px solid rgba(197, 155, 39, 0.4);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .asset-thumb-wrap {
+      position: relative;
+      width: 100%;
+      height: 104px;
+      background: radial-gradient(circle at center, #241911 0%, #0d0a08 100%);
+      border-radius: 6px;
+      border: 1px solid rgba(197, 155, 39, 0.35);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .asset-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .asset-thumb-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      color: var(--gold-bright);
+      gap: 4px;
+    }
+    .asset-thumb-fallback span {
+      font-family: var(--font-brush);
+      font-size: 1.25rem;
+      letter-spacing: 0.08em;
+    }
+    .asset-thumb-fallback code {
+      font-size: 0.68rem;
+      color: var(--parchment-dim);
+    }
+    .asset-meta {
+      font-size: 0.8rem;
+      color: var(--parchment);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+    .status-tag { font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+    .status-ok { background: rgba(22, 101, 52, 0.65); color: #bbf7d0; }
+    .status-custom { background: rgba(197, 155, 39, 0.35); color: var(--gold-bright); }
+    .status-miss { background: rgba(153, 27, 27, 0.55); color: #fecaca; }
+
+    /* 錯題簿、案卷與章節抽屜 */
+    .record-card {
+      background: rgba(26, 20, 15, 0.92);
+      border: 1px solid rgba(197, 155, 39, 0.45);
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-bottom: 11px;
+    }
+    .record-card.mastered { border-color: rgba(74, 222, 128, 0.5); opacity: 0.78; }
+    .quote-box {
+      margin: 8px 0;
+      padding: 8px 12px;
+      background: rgba(153, 27, 27, 0.16);
+      border-left: 3px solid var(--crimson-bright);
+      color: var(--gold-bright);
+      font-size: 0.9rem;
+    }
+    .tab-btn {
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(197, 155, 39, 0.45);
+      background: rgba(25, 19, 14, 0.9);
+      color: var(--parchment-dim);
+    }
+    .tab-btn.active {
+      background: var(--crimson);
+      border-color: var(--gold-bright);
+      color: var(--parchment);
+    }
+    #chapter-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(86vw, 330px);
+      z-index: 55;
+      background: rgba(17, 13, 10, 0.97);
+      border-left: 2px solid var(--gold-bronze);
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.85);
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    #chapter-drawer.open { transform: translateX(0); }
+    .drawer-item {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      background: rgba(28, 21, 16, 0.9);
+      border: 1px solid rgba(197, 155, 39, 0.35);
+      color: var(--parchment);
+      font-family: var(--font-serif);
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-item:hover {
+      border-color: var(--gold-bright);
+      background: rgba(153, 27, 27, 0.3);
+    }
+    .drawer-item.current {
+      border-color: var(--gold-bright);
+      background: rgba(197, 155, 39, 0.2);
+    }
+
+    /* 16:9 史詩回顧動態影片播放器 */
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0b0806;
+      border: 2px solid var(--gold-bronze);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    #video-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .video-subtitle {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 12px;
+      background: rgba(17, 13, 10, 0.88);
+      border: 1px solid rgba(197, 155, 39, 0.55);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      color: var(--parchment);
+      text-align: center;
+    }
+    .video-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    #video-scrubber {
+      width: 100%;
+      accent-color: var(--gold-bronze);
+      cursor: pointer;
+    }
+
+    /* Toast 通知盒 */
+    #toast-box {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      z-index: 80;
+      background: rgba(17, 13, 10, 0.96);
+      border: 1.5px solid var(--gold-bright);
+      color: var(--gold-bright);
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      max-width: 92vw;
+      text-align: center;
+    }
+    #toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      #options-grid { grid-template-columns: 1fr; }
+      .char-slot { width: 48vw; padding-bottom: 26vh; }
+      .char-img { max-height: 50vh; max-width: 48vw; }
+      .dialogue-box { padding: 12px 14px; }
+      #top-hud { padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================
+       五層主遊戲舞台 (#stage)
+       ========================================================= -->
+  <div id="stage">
+    <!-- Z-INDEX 1：全幅背景與事件大圖 -->
+    <div id="layer-bg">
+      <img id="bg-image" alt="場景背景" />
+    </div>
+
+    <!-- Z-INDEX 5：燭火塵埃粒子與電影暗角 -->
+    <div id="layer-atmosphere">
+      <canvas id="particle-canvas"></canvas>
+      <div class="vignette-overlay"></div>
+    </div>
+
+    <!-- Z-INDEX 10：左右雙側半身人物立繪（載入失敗時直接隱藏，絕不顯示干擾文字） -->
+    <div id="layer-characters">
+      <div class="char-slot" id="slot-left">
+        <img id="char-left" class="char-img" alt="左側角色" />
+      </div>
+      <div class="char-slot" id="slot-right">
+        <img id="char-right" class="char-img" alt="右側角色" />
+      </div>
+    </div>
+
+    <!-- Z-INDEX 20：互動特效層與三大青銅放大鏡搜證層 -->
+    <div id="layer-fx">
+      <div id="speedlines"></div>
+      <canvas id="fx-canvas"></canvas>
+      <div id="damage-flash"></div>
+      <div id="stamp-overlay">
+        <div class="stamp-box" id="stamp-text">大王且慢！</div>
+      </div>
+
+      <!-- 三大青銅鏤空放大鏡現場搜證覆蓋層 -->
+      <div id="clue-overlay">
+        <div class="clue-header">
+          <div>
+            <div class="clue-title" id="clue-title">現場搜證</div>
+            <div class="clue-sub" id="clue-sub">移動青銅放大鏡掃描畫面，找出關鍵破綻並點擊指證</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="hud-btn" id="btn-clue-hint">💡 搜證提示</button>
+            <button class="hud-btn" id="btn-close-clue">返回 / 略過搜證直接作答</button>
+          </div>
+        </div>
+        <div class="clue-checklist" id="clue-checklist"></div>
+        <div class="clue-canvas-wrap" id="clue-wrap">
+          <canvas id="clue-canvas"></canvas>
+          <div id="clue-found-card">
+            <strong id="clue-found-title"></strong>
+            <p id="clue-found-desc" class="justify-text"></p>
+          </div>
+          <div id="clue-hint-banner">發現破綻！點擊指證</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Z-INDEX 30：頂部懸浮 HUD 與底部卷軸對話／選項區 -->
+    <div id="layer-ui">
+      <header id="top-hud">
+        <div class="hud-left">
+          <span class="chapter-pill" id="hud-chapter">第一部・完璧歸趙</span>
+          <span class="round-title" id="hud-round">第 1 / 20 回：雙雄出身</span>
+          <div class="jade-bar" id="jade-bar" title="和氏璧生命值（5 塊）"></div>
+        </div>
+        <div class="hud-actions">
+          <button class="hud-btn" id="btn-open-clue-menu">🔍 搜證演練</button>
+          <button class="hud-btn" id="btn-open-dossier">📜 人物案卷</button>
+          <button class="hud-btn" id="btn-open-mistakes">📕 錯題簿 (<span id="mistake-count">0</span>)</button>
+          <button class="hud-btn" id="btn-open-video">🎬 史詩回顧</button>
+          <button class="hud-btn accent" id="btn-open-assets">🖼️ 素材管理</button>
+          <button class="hud-btn" id="btn-open-drawer">🗂 目錄</button>
+          <button class="hud-btn" id="btn-toggle-mute">🔊 音效</button>
+        </div>
+      </header>
+
+      <section id="bottom-container">
+        <div class="dialogue-box">
+          <div class="dialogue-header">
+            <div class="speaker-seal">
+              <span id="speaker-name">司馬遷</span>
+              <span class="speaker-role-tag" id="speaker-role">史記太史公</span>
+            </div>
+            <div class="dialogue-tools">
+              <button class="mini-btn" id="btn-press">⚡ 威懾提示</button>
+              <button class="mini-btn" id="btn-collapse">👁️ 隱藏對話</button>
+            </div>
+          </div>
+          <div class="dialogue-body justify-text" id="dialogue-text"></div>
+          <div id="press-hint" class="justify-text"></div>
+          <div id="round-clear-box">
+            <div class="clear-top">
+              <span class="clear-badge">策略奏效</span>
+              <span id="clear-dse" style="font-size:0.84rem; color:var(--gold-bright);"></span>
+            </div>
+            <div class="quote-box justify-text" id="clear-quote"></div>
+            <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+              <button class="primary-btn" id="btn-next-round" style="padding:8px 20px; font-size:0.9rem;">進入下一回 ▶</button>
+            </div>
+          </div>
+          <div id="options-grid"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       首頁封面
+       ========================================================= -->
+  <div id="title-screen" class="full-screen-modal active">
+    <div class="title-card">
+      <div class="game-main-title">廉頗藺相如列傳：無雙逆轉</div>
+      <div class="game-subtitle">秦漢宮廷暗黑鎏金五層視覺 × 第一人稱外交策略 × 21 槽位全 CG 搜證</div>
+      <div class="title-features justify-text">
+        <p>• <strong style="color:var(--gold-bright);">化身藺相如親歷二十回</strong>：由「完璧歸趙」、「澠池之會」至「負荊請罪」，每回四選一（A/B/C/D 嚴格平均分佈），以智勇扭轉乾坤。</p>
+        <p>• <strong style="color:var(--gold-bright);">答錯扣玉原回重試</strong>：失策即碎裂一塊和氏璧、標紅鎖定誤選並收錄至錯題簿，留在同回再選；五玉盡碎將觸發「湯鑊之刑」結局。</p>
+        <p>• <strong style="color:var(--gold-bright);">三大青銅放大鏡現場搜證</strong>：第 5 回《章臺察微》、第 6 回《和氏璧察瑕》、第 13 回《澠池察微》，2 倍光學放大鏡識破秦王詭計！</p>
+      </div>
+      <div class="btn-row">
+        <button class="primary-btn" id="btn-start-game">⚔️ 開始出使（第一回）</button>
+        <button class="secondary-btn" id="btn-title-assets">🖼️ 素材管理</button>
+        <button class="secondary-btn" id="btn-title-clue">🔍 搜證演練</button>
+        <button class="secondary-btn" id="btn-title-mistakes">📕 錯題簿</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       湯鑊之刑 Game Over 畫面
+       ========================================================= -->
+  <div id="gameover-screen" class="full-screen-modal">
+    <img id="gameover-bg" alt="湯鑊之刑" />
+    <canvas id="gameover-canvas"></canvas>
+    <div class="gameover-content">
+      <div class="gameover-verdict">相如受烹，趙璧歸秦……</div>
+      <p id="gameover-stats" class="justify-text" style="color:var(--parchment); margin-bottom:20px; text-align:center;"></p>
+      <div class="btn-row">
+        <button class="primary-btn" id="btn-retry-round">🔥 從本章重來</button>
+        <button class="secondary-btn" id="btn-gameover-mistakes">📕 翻閱錯題簿</button>
+        <button class="secondary-btn" id="btn-restart-all">↺ 重頭再戰</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       答錯懲罰視窗（留在同回合繼續思考重選）
+       ========================================================= -->
+  <div id="modal-wrong" class="modal-backdrop">
+    <div class="modal-panel" style="max-width:620px; border-color:var(--crimson-bright);">
+      <div class="modal-head" style="background:rgba(153,27,27,0.4);">
+        <div class="modal-title" style="color:#fecaca;">失策！和氏璧碎裂一塊</div>
+        <span style="font-size:0.8rem; color:var(--gold-bright);">已自動收錄至錯題簿</span>
+      </div>
+      <div class="modal-body">
+        <p id="wrong-reason-text" class="justify-text" style="margin-bottom:12px;"></p>
+        <div id="wrong-hint-text" class="quote-box justify-text"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="primary-btn" id="btn-wrong-retry">重新審度 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       搜證演練選單彈窗
+       ========================================================= -->
+  <div id="modal-clue-menu" class="modal-backdrop">
+    <div class="modal-panel" style="max-width:660px;">
+      <div class="modal-head">
+        <div class="modal-title">🔍 三大現場搜證演練</div>
+        <button class="hud-btn" data-close="modal-clue-menu">✕ 關閉</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:10px;">
+        <button class="option-btn" onclick="openClueFromMenu('zhangtai')">
+          <span class="opt-key">一</span>
+          <span class="opt-text"><strong>第 5 回・章臺察微（clue_zhangtai）</strong><br><span style="font-size:0.82rem; color:var(--parchment-dim);">找出「傳璧示美人及左右・無意償城」與「章臺列觀・禮節傲慢」2 處破綻</span></span>
+        </button>
+        <button class="option-btn" onclick="openClueFromMenu('jade')">
+          <span class="opt-key">二</span>
+          <span class="opt-text"><strong>第 6 回・和氏璧察瑕（clue_jade）</strong><br><span style="font-size:0.82rem; color:var(--parchment-dim);">於和氏璧內圈右上角找出 1 處微小瑕疵</span></span>
+        </button>
+        <button class="option-btn" onclick="openClueFromMenu('mianchi')">
+          <span class="opt-key">三</span>
+          <span class="opt-text"><strong>第 13 回・澠池察微（clue_mianchi）</strong><br><span style="font-size:0.82rem; color:var(--parchment-dim);">找出「秦王令趙王鼓瑟」與「秦御史提筆暗記」2 處破綻</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       素材管理彈窗（21 槽位 + ./assets/ & ./images/ 雙路徑自動容錯 + IndexedDB）
+       ========================================================= -->
+  <div id="modal-assets" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title">素材管理中心（21 槽位）</div>
+        <button class="hud-btn" data-close="modal-assets">✕ 關閉</button>
+      </div>
+      <div class="modal-body">
+        <div class="drop-zone" id="asset-drop-zone">
+          <div style="font-weight:700; color:var(--gold-bright); margin-bottom:5px;">📂 點擊或拖放多張本地圖片至此（自動去除雙副檔名配對全部 21 槽位）</div>
+          <div style="font-size:0.82rem; color:var(--parchment-dim);">
+            預設自動依序讀取 <code>./assets/</code> 與 <code>./images/</code> 資料夾；手動匯入圖片將儲存至 IndexedDB 永久保留。
+          </div>
+          <input type="file" id="batch-file-input" multiple accept="image/*" style="display:none;" />
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.88rem; cursor:pointer;">
+            <input type="checkbox" id="toggle-blend-soft" checked />
+            <span>立繪黑底柔化融合（mix-blend-mode: lighten，預設開啟）</span>
+          </label>
+          <button class="hud-btn accent" id="btn-reset-assets">↺ 一鍵重設預設路徑</button>
+        </div>
+        <div class="asset-grid" id="asset-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       人物案卷彈窗
+       ========================================================= -->
+  <div id="modal-dossier" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div class="modal-title">人物誌與關鍵案卷</div>
+          <div style="display:flex; gap:6px;">
+            <button class="tab-btn active" id="tab-ev" onclick="renderDossierTab('evidence')">關鍵證物</button>
+            <button class="tab-btn" id="tab-pr" onclick="renderDossierTab('profiles')">人物檔案（10 位）</button>
+          </div>
+        </div>
+        <button class="hud-btn" data-close="modal-dossier">✕ 關閉</button>
+      </div>
+      <div class="modal-body" id="dossier-content"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       錯題簿彈窗
+       ========================================================= -->
+  <div id="modal-mistakes" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">錯題簿・DSE 範文檢討</div>
+          <div id="mistake-stats" style="font-size:0.8rem; color:var(--parchment-dim);">共收錄 0 條錯題</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button class="tab-btn active mistake-filter" data-f="all" onclick="setMistakeFilter('all')">全部</button>
+          <button class="tab-btn mistake-filter" data-f="1" onclick="setMistakeFilter(1)">第一部</button>
+          <button class="tab-btn mistake-filter" data-f="2" onclick="setMistakeFilter(2)">第二部</button>
+          <button class="tab-btn mistake-filter" data-f="3" onclick="setMistakeFilter(3)">第三部</button>
+          <button class="hud-btn accent" id="btn-clear-mistakes">清空記錄</button>
+          <button class="hud-btn" data-close="modal-mistakes">✕ 關閉</button>
+        </div>
+      </div>
+      <div class="modal-body" id="mistakes-list"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       16:9 史詩回顧動態影片播放器
+       ========================================================= -->
+  <div id="modal-video" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title" id="video-modal-title">第一部・完璧歸趙 史詩回顧</div>
+        <button class="hud-btn" id="btn-close-video">✕ 關閉</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <button class="hud-btn" onclick="openVideoSummary(1, false)">第一部：完璧歸趙</button>
+          <button class="hud-btn" onclick="openVideoSummary(2, false)">第二部：澠池之會</button>
+          <button class="hud-btn" onclick="openVideoSummary(3, false)">第三部：負荊請罪</button>
+        </div>
+        <div class="video-stage">
+          <canvas id="video-canvas" width="960" height="540"></canvas>
+          <div class="video-subtitle" id="video-subtitle">準備播放…</div>
+        </div>
+        <input id="video-scrubber" type="range" min="0" max="1000" value="0" />
+        <div class="video-controls">
+          <button class="hud-btn accent" id="btn-video-play">⏸ 暫停</button>
+          <button class="hud-btn" id="btn-video-speed">1.0x</button>
+          <button class="hud-btn" id="btn-video-bgm">🎵 古箏：開</button>
+          <button class="hud-btn" id="btn-video-tts">🗣️ 粵語旁白：關</button>
+          <span id="video-timer" style="font-size:0.84rem; color:var(--gold-bright); margin-left:auto;">00:00 / 00:30</span>
+          <button class="primary-btn" id="btn-video-continue" style="padding:7px 16px; font-size:0.86rem;">繼續下一部 ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       二十回章節目錄側邊抽屜
+       ========================================================= -->
+  <aside id="chapter-drawer">
+    <div class="modal-head">
+      <div class="modal-title" style="font-size:1.35rem;">二十回章節目錄</div>
+      <button class="hud-btn" id="btn-close-drawer">✕</button>
+    </div>
+    <div class="modal-body" id="chapter-list"></div>
+  </aside>
+
+  <!-- Toast 通知 -->
+  <div id="toast-box"></div>
+
+  <script>
+    /* =========================================================
+       1. 完整 21 個本地 CG 素材槽位與雙路徑自動容錯
+          （先讀取 ./assets/，失敗自動重試 ./images/）
+       ========================================================= */
+    const DEFAULT_ASSETS = {
+      // 角色立繪（10 張，PNG）
+      lin_normal: "./assets/lin_normal.png",
+      lin_angry: "./assets/lin_angry.png",
+      king_normal: "./assets/king_normal.png",
+      king_angry: "./assets/king_angry.png",
+      lian_po: "./assets/lian_po.png",
+      king_zhao: "./assets/king_zhao.png",
+      qin_advisor: "./assets/qin_advisor.png",
+      miao_xian: "./assets/miao_xian.png",
+      beauty: "./assets/beauty.png",
+      guard: "./assets/guard.png",
+      // 場景背景與事件大圖（8 張，JPG）
+      bg_palace: "./assets/bg_palace.jpg",
+      bg_zhao: "./assets/bg_zhao.jpg",
+      bg_zhangtai: "./assets/bg_zhangtai.jpg",
+      event_smash_jade: "./assets/event_smash_jade.jpg",
+      event_mianchi: "./assets/event_mianchi.jpg",
+      event_avoid: "./assets/event_avoid.jpg",
+      event_apology: "./assets/event_apology.jpg",
+      bg_cauldron: "./assets/bg_cauldron.jpg",
+      // 放大鏡搜證特寫圖（3 張，JPG）
+      clue_jade: "./assets/clue_jade.jpg",
+      clue_zhangtai: "./assets/clue_zhangtai.jpg",
+      clue_mianchi: "./assets/clue_mianchi.jpg"
+    };
+
+    const ASSET_LABELS = {
+      lin_normal: "藺相如・冷靜",
+      lin_angry: "藺相如・激昂怒喝",
+      king_normal: "秦昭襄王・威嚴",
+      king_angry: "秦昭襄王・暴怒",
+      lian_po: "廉頗・老將",
+      king_zhao: "趙惠文王",
+      qin_advisor: "秦國謀臣",
+      miao_xian: "宦者令繆賢",
+      beauty: "宮廷美人",
+      guard: "秦殿重甲侍衛",
+      bg_palace: "咸陽宮大殿背景",
+      bg_zhao: "趙國朝堂大殿背景",
+      bg_zhangtai: "章台離宮觀台背景",
+      event_smash_jade: "相如捧璧碎柱",
+      event_mianchi: "澠池鼓瑟擊缶",
+      event_avoid: "相如引車避匿",
+      event_apology: "廉頗負荊請罪",
+      bg_cauldron: "湯鑊之刑結局背景",
+      clue_jade: "和氏璧特寫搜證圖",
+      clue_zhangtai: "章臺察微搜證圖",
+      clue_mianchi: "澠池察微搜證圖"
+    };
+
+    // 產生雙路徑候選清單（自訂上傳 > ./assets/ > ./images/）
+    function getCandidateSrcs(key) {
+      if (customAssets[key]) return [customAssets[key]];
+      const p = DEFAULT_ASSETS[key] || "";
+      if (!p) return [];
+      return [p, p.replace("./assets/", "./images/")];
+    }
+
+    function loadImgWithFallback(imgEl, key, onOk, onFail) {
+      const cands = getCandidateSrcs(key);
+      let idx = 0;
+      imgEl.onload = () => {
+        if (!customAssets[key]) assetStatus[key] = "ok";
+        if (onOk) onOk(cands[idx]);
+      };
+      imgEl.onerror = () => {
+        idx++;
+        if (idx < cands.length) {
+          imgEl.src = cands[idx];
+        } else {
+          if (!customAssets[key]) assetStatus[key] = "miss";
+          if (onFail) onFail();
+        }
+      };
+      if (cands.length > 0) imgEl.src = cands[0];
+      else if (onFail) onFail();
+    }
+
+    function loadCanvasImgWithFallback(key, onOk, onFail) {
+      const cands = getCandidateSrcs(key);
+      let idx = 0;
+      function tryNext() {
+        if (idx >= cands.length) {
+          if (!customAssets[key]) assetStatus[key] = "miss";
+          if (onFail) onFail();
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          if (!customAssets[key]) assetStatus[key] = "ok";
+          onOk(img);
+        };
+        img.onerror = () => { idx++; tryNext(); };
+        img.src = cands[idx];
+      }
+      tryNext();
+    }
+
+    /* =========================================================
+       2. 完整 20 回合《廉頗藺相如列傳》第一人稱策略劇本
+          正確答案嚴格平均分佈：A(5)、B(5)、C(5)、D(5)
+          順序：C, A, D, B, A, C, D, B, C, A, D, B, A, D, C, B, D, A, C, B
+       ========================================================= */
+    const ROUNDS = [
+      // ---------- 第一部：完璧歸趙（第 1–10 回） ----------
+      {
+        id: 1, part: 1, act: "第一部・完璧歸趙", title: "雙雄出身",
+        bg: "bg_zhao", left: "miao_xian", right: "lian_po",
+        activeSide: "right",
+        speaker: "司馬遷", role: "史記太史公",
+        text: "廉頗者，趙之良將也，伐齊大破之，拜為上卿，以勇氣聞於諸侯。而你（藺相如），此刻只是趙宦官令繆賢的門客，兩人地位懸殊……",
+        press: "開篇先交代兩人身分一尊一卑，為後文「位在廉頗之右」埋下伏筆。此時身為門客，應當如何自處？",
+        quote: "「廉頗者，趙之良將也……藺相如者，趙人也，為趙宦者令繆賢舍人。」",
+        dse: "開篇交代身分懸殊，運用「伏筆」與「對比」手法。",
+        correctIdx: 2, shout: "且聽分曉！",
+        choices: [
+          { text: "立刻向趙王討要上卿之位，與廉頗平起平坐", reason: "相如當時未立寸功，妄求高位只會被視為狂妄之徒。" },
+          { text: "嫉妒廉頗位高權重，暗中在趙王面前進讒言", reason: "排擠良將有損趙國根基，絕非賢臣所為。" },
+          { text: "安於門客之位，暗中蓄養智謀以待報效趙國之機", reason: "" },
+          { text: "棄趙投秦，向秦昭王自薦以求高官厚祿", reason: "背棄故國投靠強秦，與相如忠誠愛國的品格背道而馳。" }
+        ]
+      },
+      {
+        id: 2, part: 1, act: "第一部・完璧歸趙", title: "秦求寶璧",
+        bg: "bg_zhao", left: "king_zhao", right: "qin_advisor",
+        activeSide: "left",
+        speaker: "趙惠文王", role: "趙國君主",
+        text: "秦昭王遣使遺書，願以「十五座城池」換取寡人的和氏璧！欲予秦，恐秦城不可得，徒見欺；欲勿予，即患秦兵之來。滿朝竟無人可使，奈何？",
+        press: "面對強秦施壓，趙國陷入兩難，必須冷靜分析「實力」與「道義」的利弊。",
+        quote: "「欲予秦，秦城恐不可得，徒見欺；欲勿予，即患秦兵之來。」",
+        dse: "困境鋪墊：襯托強秦恃勢凌人與趙國進退兩難的處境。",
+        correctIdx: 0, shout: "冷靜析局！",
+        choices: [
+          { text: "此乃強秦欺詐之局，須冷靜權衡「實力」與「道義」方能破局", reason: "" },
+          { text: "立刻把和氏璧當眾砸碎，讓秦王徹底死心", reason: "自毀國寶既損趙國顏面，更給秦國出兵的藉口。" },
+          { text: "乾脆白白送給秦王，連十五座城池也不要了", reason: "無條件屈服只會助長秦國氣焰，喪權辱國。" },
+          { text: "把秦國使者斬首示眾，向秦國全面宣戰", reason: "斬殺來使違反諸侯禮法，更會立刻引來秦軍壓境。" }
+        ]
+      },
+      {
+        id: 3, part: 1, act: "第一部・完璧歸趙", title: "繆賢薦才",
+        bg: "bg_zhao", left: "miao_xian", right: "king_zhao",
+        activeSide: "left",
+        speaker: "繆賢", role: "宦官令",
+        text: "大王！臣舍人藺相如「其人勇士，有智謀」！當年臣有罪欲亡走燕，全靠他分析燕弱趙強、燕王必畏趙而縛臣歸趙，勸臣肉袒請罪，救臣一命！",
+        press: "繆賢憶述往事舉薦你，正是文章精彩的「側面描寫」。面對趙王召見，你應如何應對？",
+        quote: "「臣竊以為其人勇士，有智謀，宜可使。」",
+        dse: "側面描寫：借繆賢之口突出藺相如洞察列國形勢的智慧。",
+        correctIdx: 3, shout: "智勇雙全！",
+        choices: [
+          { text: "連忙推辭，說自己只是微賤門客不敢見趙王", reason: "國難當前若退縮，便辜負繆賢「勇士有智謀」的舉薦。" },
+          { text: "當眾責怪繆賢不該把當年逃亡的醜事說出來", reason: "繆賢出於忠心舉薦，當眾責怪既失禮又誤國事。" },
+          { text: "要求趙王先封自己為大將軍，才肯進殿議事", reason: "臨危要挾君主，絕非忠臣應有之風範。" },
+          { text: "不卑不亢謝過繆賢，從容面見趙王陳述出使大計", reason: "" }
+        ]
+      },
+      {
+        id: 4, part: 1, act: "第一部・完璧歸趙", title: "相如獻策",
+        bg: "bg_zhao", left: "lin_normal", right: "king_zhao",
+        activeSide: "right",
+        speaker: "趙惠文王", role: "趙國君主",
+        text: "藺相如，秦王以十五城請易寡人之璧，可予不？若秦取吾璧而不予我城，又當奈何？",
+        press: "秦強趙弱，不可不許；若許之而秦不予城，則理虧全在秦國！",
+        quote: "「均之二策，寧許以負秦曲……城入趙而璧留秦；城不入，臣請完璧歸趙。」",
+        dse: "語言描寫：以精闢對比分析利害，自薦完璧歸趙。",
+        correctIdx: 1, shout: "完璧歸趙！",
+        choices: [
+          { text: "大王切勿答應，立刻派大軍主動攻打咸陽", reason: "秦強趙弱，主動出擊無異以卵擊石，更失道義。" },
+          { text: "「寧許以負秦曲！」臣願奉璧往秦，城不入則完璧歸趙！", reason: "" },
+          { text: "先造一塊假玉璧拿去騙秦王，真璧留在趙宮", reason: "以假亂真反讓趙國理虧，正中秦國出兵伐趙的下懷。" },
+          { text: "請趙王親自帶璧去秦國，與秦王當面討價還價", reason: "讓君主輕身入虎口極度危險，絕非良策。" }
+        ]
+      },
+      {
+        id: 5, part: 1, act: "第一部・完璧歸趙", title: "章臺受辱",
+        bg: "bg_zhangtai", left: "lin_normal", right: "beauty",
+        activeSide: "right",
+        speaker: "秦昭襄王", role: "秦國君主",
+        clueId: "zhangtai",
+        text: "哈哈！這和氏璧果然絕世無雙！美人、宮女與左右侍從快傳看把玩！（剛才你在章臺已察覺秦王禮節傲慢，且把璧傳給妃子、宮女及左右觀看，對十五城隻字不提……）",
+        press: "秦王在遊樂行宮章臺接見使臣，禮節甚倨，更把寶璧傳給妃子、宮女和左右侍從戲笑，顯然全無償城之意！",
+        quote: "「秦王坐章臺見相如……大喜，傳以示美人及左右，左右皆呼萬歲。相如視秦王無意償趙城。」",
+        dse: "細節觀察：透過章臺傲慢接見與傳璧美人左右，識破秦王無意償城。",
+        correctIdx: 0, shout: "看破詭計！",
+        choices: [
+          { text: "洞悉秦王於章臺傲慢無禮、傳璧戲弄且全無償城之意，必須設法奪回寶璧！", reason: "" },
+          { text: "跪地痛哭哀求秦王大發慈悲，趕快把十五城交出來", reason: "秦王既已顯輕蔑，苦苦哀求只會任人宰割。" },
+          { text: "稱讚妃子與宮女花容月貌，附和左右一起高呼萬歲", reason: "阿諛奉承只會喪失使臣尊嚴，令寶璧白白落入秦手。" },
+          { text: "拂袖而去，不要和氏璧也不管城池，立刻逃回趙國", reason: "棄璧而逃便是辜負趙王重託，未能完璧歸趙。" }
+        ]
+      },
+      {
+        id: 6, part: 1, act: "第一部・完璧歸趙", title: "智取寶璧",
+        bg: "bg_zhangtai", left: "lin_normal", right: "king_normal",
+        activeSide: "left",
+        speaker: "藺相如", role: "趙國使臣",
+        clueId: "jade",
+        text: "和氏璧此刻落在秦王手中，硬搶必死無疑！幸好剛才以青銅放大鏡細察和氏璧內圈右上角，已發現一處細微瑕疵……",
+        press: "秦王最在意寶璧是否完美無缺，只要藉口指點內圈右上角的微瑕，便能令他親手遞回玉璧！",
+        quote: "「相如視秦王無意償趙城，乃前曰：『璧有瑕，請指示王。』」",
+        dse: "語言與行動描寫：展現相如觀察入微、急中生智的心理戰術。",
+        correctIdx: 2, shout: "璧有微瑕！",
+        choices: [
+          { text: "大喊「有刺客！」趁亂撲上去從秦王懷中硬搶", reason: "大殿守衛森嚴，撲向秦王只會立刻被亂刀砍死。" },
+          { text: "告訴秦王這塊璧其實是假貨，快還給我換真的", reason: "說璧是假貨會激怒秦王治你欺君之罪，無法順利取回。" },
+          { text: "「璧有瑕，請指示王！」借指點微瑕之名把和氏璧騙回手中", reason: "" },
+          { text: "要求秦王把璧借我帶回驛館清洗一晚再歸還", reason: "秦王狡詐多疑，絕不可能讓你把寶璧帶離大殿。" }
+        ]
+      },
+      {
+        id: 7, part: 1, act: "第一部・完璧歸趙", title: "怒斥撞柱",
+        bg: "event_smash_jade", isEventCG: true,
+        speaker: "藺相如", role: "趙國使臣",
+        text: "（持璧卻立，倚柱，怒髮上衝冠！）大王見臣列觀，禮節甚倨；得璧傳之美人，以戲弄臣！此刻秦王驚怒交加，你該如何徹底震懾秦王？",
+        press: "秦王極度貪愛和氏璧，唯有以性命與寶璧同歸於盡相脅，方能令他屈服！",
+        quote: "「大王必欲急臣，臣頭今與璧俱碎於柱矣！」",
+        dse: "肖像描寫（怒髮上衝冠）＋行動描寫（持璧卻立），突顯大無畏勇氣。",
+        correctIdx: 3, shout: "璧碎於柱！",
+        choices: [
+          { text: "威脅秦王如果不割城，趙國就不跟他互通商旅", reason: "秦王貪圖和氏璧，空泛威脅毫無震懾力。" },
+          { text: "把和氏璧高高舉起，準備直接扔出窗外", reason: "扔出窗外只會被殿外秦兵撿走，無法逼秦王就範。" },
+          { text: "跪下向秦王叩頭，懇請秦王召大臣重新商議", reason: "此時示弱只會讓秦王立刻命衛士把璧奪回。" },
+          { text: "「大王必欲急臣，臣頭今與璧俱碎於柱矣！」作勢撞柱！", reason: "" }
+        ]
+      },
+      {
+        id: 8, part: 1, act: "第一部・完璧歸趙", title: "暗度陳倉",
+        bg: "bg_palace", left: "lin_normal", right: "king_normal",
+        activeSide: "right",
+        speaker: "秦昭襄王", role: "秦國君主",
+        text: "（恐其破璧，乃辭謝固請，召有司案圖，指從此以往十五都予趙）好了，寡人已指圖割城，快把和氏璧交出來吧！",
+        press: "你料定秦王只是「詐佯為予趙城，實不可得」！必須先拖延時間並暗中送璧歸趙！",
+        quote: "「相如度秦王特以詐佯為予趙城，實不可得……乃使其從者衣褐，懷其璧，從徑道亡。」",
+        dse: "心理描寫（「度秦王」），表現相如細密周全、深謀遠慮。",
+        correctIdx: 1, shout: "大王且慢！",
+        choices: [
+          { text: "見秦王指了地圖，立刻雙手奉上和氏璧以表誠意", reason: "秦王只是詐許割城，交出璧玉便再也收不回城池。" },
+          { text: "要求秦王齋戒五日、設九賓之禮，暗中派從者衣褐懷璧從小路歸趙！", reason: "" },
+          { text: "當場把地圖撕成碎片，大罵秦王是個大騙子", reason: "殿外已有伏兵，此刻翻臉撕圖只會人璧兩失。" },
+          { text: "把和氏璧藏在自己靴子裡，打算五日後再帶回趙國", reason: "秦廷守衛森嚴，留在身邊隨時可能被搜身強奪。" }
+        ]
+      },
+      {
+        id: 9, part: 1, act: "第一部・完璧歸趙", title: "秦廷對質",
+        bg: "bg_palace", left: "lin_angry", right: "guard",
+        activeSide: "left",
+        speaker: "秦昭襄王", role: "秦國君主",
+        text: "五日齋戒已畢，寡人設下隆重九賓之禮！重甲侍衛列殿，藺相如，你竟敢空手赴殿，和氏璧何在？！",
+        press: "堂堂正正揭露秦國歷代失信，提出「先割城、後獻璧」，更以死明志！",
+        quote: "「秦自繆公以來二十餘君，未嘗有堅明約束者也……臣知欺大王之罪當誅，臣請就湯鑊！」",
+        dse: "義正詞嚴、置生死於度外，將秦王逼入道義死角。",
+        correctIdx: 2, shout: "臣請就湯鑊！",
+        choices: [
+          { text: "謊稱和氏璧昨晚不小心被賊人偷走了", reason: "欺君撒謊既失道義，更會立刻招來殺身之禍。" },
+          { text: "辯稱趙王臨時反悔，叫我先把璧拿回去", reason: "把責任推給趙王，只會給秦王攻打趙國的正當藉口。" },
+          { text: "直斥秦歷代失信，請先割城後獻璧，願受湯鑊之刑！", reason: "" },
+          { text: "拔出佩劍與秦國衛士拼命，試圖殺出重圍", reason: "孤身一人硬拼毫無勝算，遠不如以理服人、以死明志。" }
+        ]
+      },
+      {
+        id: 10, part: 1, act: "第一部・完璧歸趙", title: "厚遇歸趙",
+        bg: "bg_palace", left: "lin_normal", right: "king_normal",
+        activeSide: "right",
+        speaker: "秦昭襄王", role: "秦國君主",
+        text: "（與群臣相視而嘻）今殺相如，終不能得璧也，而絕秦趙之歡，不如因而厚遇之，使歸趙。來人，畢禮而歸之！",
+        press: "秦王權衡利弊後決定放人，你已成功完成完璧歸趙的千古奇蹟！",
+        quote: "「卒廷見相如，畢禮而歸之。相如既歸，趙王以為賢大夫，使不辱於諸侯，拜相如為上大夫。」",
+        dse: "秦王懂權衡大局，從側面襯托相如料事如神、智勇雙全。",
+        correctIdx: 0, shout: "不辱使命！",
+        choices: [
+          { text: "不卑不亢受禮歸國復命，獲趙王拜為「上大夫」", reason: "" },
+          { text: "趁機向秦王索要黃金千兩作為路費補償", reason: "貪圖小利有損國使氣節，更可能激怒秦王反悔。" },
+          { text: "留在咸陽嘲笑秦國群臣三天三夜才肯離開", reason: "得意忘形只會招致殺身之禍，應見好就收。" },
+          { text: "主動提出免費幫秦王打理朝政以示友好", reason: "身為趙國使臣，豈可留仕強秦？" }
+        ]
+      },
+
+      // ---------- 第二部：澠池之會（第 11–16 回） ----------
+      {
+        id: 11, part: 2, act: "第二部・澠池之會", title: "秦約會盟",
+        bg: "bg_zhao", left: "lin_normal", right: "king_zhao",
+        activeSide: "right",
+        speaker: "趙惠文王", role: "趙國君主",
+        text: "秦軍連番攻趙破石城後，秦王竟遣使約寡人赴西河外「澠池」為好會。寡人畏秦，意欲不行……",
+        press: "若趙王不敢赴約，天下諸侯會如何看待趙國的國威？",
+        quote: "「廉頗、藺相如計曰：『王不行，示趙弱且怯也。』」",
+        dse: "展現相如與廉頗的政治遠見與維護國家尊嚴之氣節。",
+        correctIdx: 3, shout: "不可示弱！",
+        choices: [
+          { text: "附和趙王，建議閉關不出裝病推辭", reason: "臨陣退縮會向天下示弱，只會招致秦國進一步欺凌。" },
+          { text: "派一名長相酷似趙王的替身去赴會", reason: "一旦被秦國識破，趙國將顏面掃地且失信天下。" },
+          { text: "先割讓五座城池給秦王，換取取消澠池之會", reason: "未戰先割地，無異於自毀長城。" },
+          { text: "勸王赴會：「王不行，示趙弱且怯也！」", reason: "" }
+        ]
+      },
+      {
+        id: 12, part: 2, act: "第二部・澠池之會", title: "廉頗送別",
+        bg: "bg_zhao", left: "lian_po", right: "king_zhao",
+        activeSide: "left",
+        speaker: "廉頗", role: "趙國上卿",
+        text: "大王此行兇多吉少！臣請：若三十日不還，則請立太子為王，以絕秦望！臣亦已在邊境盛設重兵以待秦！",
+        press: "廉頗的軍事與政治部署，正是澠池之會能全身而退的堅實後盾。",
+        quote: "「三十日不還，則請立太子為王，以絕秦望……亦盛設兵以待秦，秦不敢動。」",
+        dse: "展現廉頗「深謀遠慮、勇武有為」的良將風範，與相如一內一外雙璧合輝。",
+        correctIdx: 1, shout: "後顧無憂！",
+        choices: [
+          { text: "反對廉頗在邊境設兵，認為會激怒秦王", reason: "沒有廉頗的重兵威懾，秦國絕不敢乖乖放趙王回國。" },
+          { text: "佩服廉頗深謀遠慮，與之同心配合護送趙王赴會", reason: "" },
+          { text: "指責廉頗想趁機立太子奪權，居心叵測", reason: "廉頗此舉全為斷絕秦國挾持趙王的念頭，忠心可鑑。" },
+          { text: "要求廉頗也一起進澠池，把邊境軍隊全撤回邯鄲", reason: "若邊境無良將重兵坐鎮，秦軍便會趁虛而入。" }
+        ]
+      },
+      {
+        id: 13, part: 2, act: "第二部・澠池之會", title: "逼王鼓瑟",
+        bg: "bg_zhangtai", left: "king_zhao", right: "king_normal",
+        activeSide: "right",
+        speaker: "秦昭襄王", role: "秦國君主",
+        clueId: "mianchi",
+        text: "酒酣耳熱，寡人竊聞趙王好音，請奏瑟一曲！（剛才你已察覺秦王令趙王鼓瑟，且秦御史提筆寫下「令趙王鼓瑟」，暗中貶低趙王國格……）",
+        press: "秦王令趙王鼓瑟並由御史載入史冊，實為暗中貶低趙王！你必須立刻以秦地樂器反制！",
+        quote: "「秦御史前書曰：『某年月日，秦王與趙王會飲，令趙王鼓瑟。』」",
+        dse: "「令」字盡顯秦王居高臨下暗中貶低趙王的用心，外交史筆寸土必爭。",
+        correctIdx: 0, shout: "大王且慢！",
+        choices: [
+          { text: "識破秦王與御史暗中貶低趙王，立即捧「秦地瓦缻」上前請秦王擊缻反制！", reason: "" },
+          { text: "自己搶過瑟替趙王彈奏一曲以示友好", reason: "此舉無法洗刷秦王「令趙王鼓瑟」的奇恥大辱。" },
+          { text: "趁沒人注意，悄悄把秦御史的竹簡偷走燒掉", reason: "鬼祟偷竊有失大國使臣氣度，且無法當場挽回國威。" },
+          { text: "低頭裝作沒看見，勸趙王忍氣吞聲算了", reason: "忍氣吞聲只會讓秦國得寸進尺，趙國顏面盡失。" }
+        ]
+      },
+      {
+        id: 14, part: 2, act: "第二部・澠池之會", title: "以死擊缻",
+        bg: "event_mianchi", isEventCG: true,
+        speaker: "秦昭襄王", role: "秦國君主",
+        text: "（暴怒拍案）狂妄！寡人豈會敲擊粗陋的瓦缻？左右護衛，還不拔刀斬殺這狂徒！",
+        press: "此刻距秦王僅五步之內，唯有以死相逼、張目叱退護衛，並命趙御史對等記錄！",
+        quote: "「五步之內，相如請得以頸血濺大王矣！左右欲刃相如，相如張目叱之，左右皆靡。」",
+        dse: "語言＋神態描寫（「張目叱之」），展現驚人膽識與對等反制之妙。",
+        correctIdx: 3, shout: "頸血濺大王！",
+        choices: [
+          { text: "見護衛拔刀，只好收回瓦缻向秦王連連賠罪", reason: "一旦退縮，趙國國威盡失，更會被秦人恥笑。" },
+          { text: "把瓦缻砸向秦國護衛，然後轉身逃跑", reason: "臨陣脫逃只會害死趙王，絕非勇士所為。" },
+          { text: "跟秦王商量，改請秦國丞相代為擊缻", reason: "趙王親自鼓瑟，唯有秦王親自擊缻方能對等挽回尊嚴。" },
+          { text: "「五步之內，請得以頸血濺大王矣！」張目叱退左右，迫秦王擊缻並命趙史記錄！", reason: "" }
+        ]
+      },
+      {
+        id: 15, part: 2, act: "第二部・澠池之會", title: "咸陽為壽",
+        bg: "bg_zhangtai", left: "lin_angry", right: "qin_advisor",
+        activeSide: "right",
+        speaker: "秦國群臣", role: "秦國大臣",
+        text: "趙國使臣太放肆了！我等請趙王割讓「十五座城池」，為秦王祝壽！",
+        press: "以彼之道，還施彼身！秦臣要趙國十五城，你就索要秦國最核心的國都……",
+        quote: "「藺相如亦曰：『請以秦之咸陽為趙王壽。』」",
+        dse: "針鋒相對的機智對答，令秦國竟酒終不能加勝於趙。",
+        correctIdx: 2, shout: "咸陽為壽！",
+        choices: [
+          { text: "討價還價說改送五座城池行不行", reason: "任何割地妥協皆是喪權辱國，唯有強硬反制方顯骨氣。" },
+          { text: "怒罵秦國群臣無恥，卻想不出對等反擊之詞", reason: "徒作口舌謾罵，遠不如以咸陽對十五城來得犀利。" },
+          { text: "針鋒相對：「請以秦之『咸陽』為趙王壽！」", reason: "" },
+          { text: "答應送十五座城，但要求秦王先喝完一百杯酒", reason: "拿國土開玩笑極度危險，絕不可鬆口割城。" }
+        ]
+      },
+      {
+        id: 16, part: 2, act: "第二部・澠池之會", title: "相如拜卿",
+        bg: "bg_zhao", left: "lin_normal", right: "king_zhao",
+        activeSide: "right",
+        speaker: "趙惠文王", role: "趙國君主",
+        text: "澠池之會，秦終不能加勝於趙！相如功大，寡人拜你為「上卿」，位在廉頗之右！",
+        press: "官位排在戰功赫赫的廉頗之上，已為第三部「廉藺矛盾」埋下伏筆。",
+        quote: "「既罷歸國，以相如功大，拜為上卿，位在廉頗之右。」",
+        dse: "承上啟下：矛盾從「秦趙外患」轉入「將相內憂」。",
+        correctIdx: 1, shout: "位列上卿！",
+        choices: [
+          { text: "洋洋得意，派人去廉府炫耀自己官位更高", reason: "恃功傲物只會激化將相矛盾，危及趙國社稷。" },
+          { text: "拜謝趙王，同時心懷謙遜，隱憂廉頗將軍或有不平", reason: "" },
+          { text: "向趙王進言，建議趁機奪去廉頗的兵權", reason: "廉頗是趙國擎天柱石，奪其兵權必致國亡。" },
+          { text: "嫌上卿官位還不夠高，要求趙王封自己為王", reason: "僭越妄求，與相如忠誠謙遜的形象完全不符。" }
+        ]
+      },
+
+      // ---------- 第三部：負荊請罪（第 17–20 回） ----------
+      {
+        id: 17, part: 3, act: "第三部・負荊請罪", title: "廉頗生怨",
+        bg: "bg_zhao", left: "lin_normal", right: "lian_po",
+        activeSide: "right",
+        speaker: "廉頗", role: "趙國上卿",
+        text: "我為趙將，有攻城野戰之大功，而藺相如徒以口舌為勞，而位居我上！且相如素賤人，吾羞，不忍為之下！我見相如，必辱之！",
+        press: "面對怒氣沖沖的廉頗，相如應當正面對抗，還是忍讓避開？",
+        quote: "「相如聞，不肯與會。相如每朝時，常稱病，不欲與廉頗爭列。」",
+        dse: "強烈對比：對強秦剛正不屈，對同僚處處忍讓。",
+        correctIdx: 3, shout: "以和為貴！",
+        choices: [
+          { text: "在朝堂公開指責廉頗心胸狹窄、嫉賢妒能", reason: "當眾羞辱猛將廉頗，只會令將相水火不容。" },
+          { text: "上書趙王告御狀，要求把廉頗革職查辦", reason: "告狀只會加深怨恨，動搖趙國軍心。" },
+          { text: "約廉頗到校場決鬥，證明自己不是只靠口舌", reason: "兩虎相爭必有一傷，正中強秦下懷。" },
+          { text: "每逢上朝常稱病，避免與廉頗爭位次起衝突", reason: "" }
+        ]
+      },
+      {
+        id: 18, part: 3, act: "第三部・負荊請罪", title: "相如避讓",
+        bg: "event_avoid", isEventCG: true,
+        speaker: "藺相如", role: "趙國上卿",
+        text: "今日乘車出門，遠遠望見廉頗將軍的帥旗與車駕迎面而來！此刻強秦正虎視趙疆，該如何處置？",
+        press: "為免將相正面衝突讓秦國有機可乘，相如選擇主動避讓……",
+        quote: "「已而相如出，望見廉頗，相如引車避匿。」",
+        dse: "欲揚先抑＋行動描寫（「引車避匿」），突顯相如寬宏大量。",
+        correctIdx: 0, shout: "引車避匿！",
+        choices: [
+          { text: "心繫強秦伺境，立刻「引車避匿」，掉轉車頭避入小巷！", reason: "" },
+          { text: "命車夫加速衝過去，看誰先讓路", reason: "爭一時意氣釀成衝突，正是強秦最想見到的局面。" },
+          { text: "下車站在路中央，大聲質問廉頗為何目無尊卑", reason: "正面衝突只會讓廉頗當街羞辱，將相徹底決裂。" },
+          { text: "命門客朝廉頗的戰馬扔石頭以示警告", reason: "挑釁猛將無異於火上澆油。" }
+        ]
+      },
+      {
+        id: 19, part: 3, act: "第三部・負荊請罪", title: "道破苦心",
+        bg: "bg_zhao", left: "lin_normal", right: "miao_xian",
+        activeSide: "right",
+        speaker: "趙門客", role: "相如舍人",
+        text: "大人！我等棄親戚來事君，乃慕君之高義！如今君卻怕廉頗如鼠，庸人尚羞之，臣等不肖，請辭去！",
+        press: "向門客道出「兩虎共鬥」的道理與「先國家之急而後私讎」的宏大胸襟！",
+        quote: "「今兩虎共鬥，其勢不俱生。吾所以為此者，以先國家之急而後私讎也。」",
+        dse: "比喻論證（「兩虎共鬥」）＋全文主旨昇華金句。",
+        correctIdx: 2, shout: "先國後私！",
+        choices: [
+          { text: "嘆氣承認自己確實打不過廉頗將軍，放門客離去", reason: "未能道出顧全大局的苦心，既留不住門客亦無法感化廉頗。" },
+          { text: "大怒斥責門客不懂事，把他們全部趕出府門", reason: "門客出於愛護名節而諫，應曉以大義而非動怒。" },
+          { text: "「兩虎共鬥，其勢不俱生。吾所以為此者，以先國家之急而後私讎也！」", reason: "" },
+          { text: "安慰門客說先忍半年，等找到機會再報復廉頗", reason: "心存報復便非「後私讎」，完全曲解相如的寬廣胸襟。" }
+        ]
+      },
+      {
+        id: 20, part: 3, act: "第三部・負荊請罪", title: "刎頸之交",
+        bg: "event_apology", isEventCG: true,
+        speaker: "廉頗", role: "趙國上卿（肉袒負荊）",
+        text: "（光著上身、背負帶刺荊條，因賓客至相如門謝罪）鄙賤之人，不知將軍寬之至此也！請相如責罰！",
+        press: "廉頗知錯能改、勇於謝罪，正是化干戈為玉帛的千古佳話！",
+        quote: "「廉頗聞之，肉袒負荊，因賓客至藺相如門謝罪……卒相與歡，為刎頸之交。」",
+        dse: "前後對比突顯廉頗憨直坦蕩、勇於改過的英雄本色。",
+        correctIdx: 1, shout: "刎頸之交！",
+        choices: [
+          { text: "真的拿起荊條打他三十大板以出惡氣", reason: "若真責罰，便是小肚雞腸，全毀了先前忍讓的大局胸襟。" },
+          { text: "連忙扶起廉頗，盡釋前嫌，結為同生共死的「刎頸之交」！", reason: "" },
+          { text: "閉門不見，讓廉頗在門外跪上一整天", reason: "刻意刁難只會寒了良將之心，有失宰相肚量。" },
+          { text: "要求廉頗寫下認罪書，明天在朝堂上公開朗讀", reason: "得理不饒人絕非相如胸襟，應寬宏相待。" }
+        ]
+      }
+    ];
+
+    /* =========================================================
+       3. 三大青銅鏤空放大鏡現場搜證設定（精準座標熱區）
+       ========================================================= */
+    const CLUE_SCENES = {
+      zhangtai: {
+        id: "zhangtai",
+        roundId: 5,
+        title: "章臺察微・識破無意償城",
+        sub: "移動青銅放大鏡掃描章臺離宮，找出 2 處破綻並點擊指證",
+        assetKey: "clue_zhangtai",
+        stamp: "看破！無意償城！",
+        unlockEvidence: "章臺戲璧紀錄",
+        hotspots: [
+          {
+            id: "zt_pass",
+            label: "傳璧示美人及左右・無意償城",
+            x1: 0.33, x2: 0.56, y1: 0.30, y2: 0.66, cx: 0.46, cy: 0.49,
+            desc: "秦王把和氏璧隨手傳給身旁的妃子、宮女和左右侍從觀賞把玩，視國寶如玩物，故知毫無償城之意！"
+          },
+          {
+            id: "zt_plaque",
+            label: "章臺列觀・禮節傲慢",
+            x1: 0.57, x2: 0.78, y1: 0.28, y2: 0.68, cx: 0.66, cy: 0.46,
+            desc: "秦王竟於遊樂之所「章臺」接見使臣，斜倚軟榻、禮節非常傲慢，全無以國禮待趙之心！"
+          }
+        ]
+      },
+      jade: {
+        id: "jade",
+        roundId: 6,
+        title: "和氏璧察瑕・智取寶璧",
+        sub: "移動青銅放大鏡掃描和氏璧，找出內圈右上角的微小瑕疵並點擊指證",
+        assetKey: "clue_jade",
+        stamp: "看破！璧有微瑕！",
+        unlockEvidence: "和氏璧微瑕",
+        hotspots: [
+          {
+            id: "jade_flaw",
+            label: "內圈右上角微小瑕疵",
+            x1: 0.54, x2: 0.66, y1: 0.34, y2: 0.49, cx: 0.60, cy: 0.41,
+            desc: "玉璧內圈右上角藏有一處極微細裂紋，正可藉「璧有瑕，請指示王」從秦王手中智取寶璧！"
+          }
+        ]
+      },
+      mianchi: {
+        id: "mianchi",
+        roundId: 13,
+        title: "澠池察微・識破暗中貶低趙王",
+        sub: "移動青銅放大鏡掃描澠池酒宴，找出 2 處破綻並點擊指證",
+        assetKey: "clue_mianchi",
+        stamp: "看破！暗貶趙王！",
+        unlockEvidence: "澠池秦御史簡",
+        hotspots: [
+          {
+            id: "mc_se",
+            label: "秦王令趙王鼓瑟",
+            x1: 0.52, x2: 0.85, y1: 0.24, y2: 0.79, cx: 0.68, cy: 0.56,
+            desc: "秦王藉酒意命趙王彈奏瑟樂，公然將趙王視作席間樂師，意在當眾貶損趙國！"
+          },
+          {
+            id: "mc_scribe",
+            label: "秦御史提筆暗記",
+            x1: 0.14, x2: 0.49, y1: 0.48, y2: 0.90, cx: 0.34, cy: 0.74,
+            desc: "前景秦御史正伏案提筆於竹簡記錄「令趙王鼓瑟」，企圖載入史冊、暗中貶低趙王國體！"
+          }
+        ]
+      }
+    };
+
+    /* =========================================================
+       4. 案卷證物、全部 10 位角色檔案與 16:9 史詩回顧影片資料
+       ========================================================= */
+    const EVIDENCE_LIST = [
+      { unlock: 1, icon: "🟢", name: "和氏璧", desc: "天下共傳之無價寶玉。秦昭王佯稱以十五城交換，實則企圖不償城而強奪。" },
+      { unlock: 5, icon: "🏛️", name: "章臺戲璧紀錄", desc: "秦王於遊樂離宮章臺傲慢接見相如，並將和氏璧傳予妃子、宮女與左右侍從戲笑把玩，鐵證其無意償城。" },
+      { unlock: 6, icon: "🔍", name: "和氏璧微瑕", desc: "透過青銅放大鏡於玉璧內圈右上角發現的微小裂痕，成為相如騙回寶璧的關鍵藉口。" },
+      { unlock: 8, icon: "🗺️", name: "詐許十五城地圖", desc: "秦王召有司指劃的地圖，相如料定秦王實無償城之意，遂暗度陳倉派從者衣褐懷璧歸趙。" },
+      { unlock: 13, icon: "📜", name: "澠池秦御史簡", desc: "秦王令趙王鼓瑟，秦御史即時提筆寫下「令趙王鼓瑟」，企圖藉史筆暗中貶低趙王與趙國國格。" },
+      { unlock: 14, icon: "🏺", name: "秦地瓦缻", desc: "相如五步之內以頸血相逼，迫使秦王擊缻並命趙御史對等記錄「秦王為趙王擊缻」。" },
+      { unlock: 18, icon: "🚩", name: "廉頗將令", desc: "長街望見廉頗車駕而引車避匿，因強秦伺境、兩虎不可共鬥，必先國家之急而後私讎。" }
+    ];
+
+    const PROFILES_LIST = [
+      { key: "lin_normal", name: "藺相如（冷靜）", role: "門客 → 上大夫 → 上卿", traits: "智勇雙全、觀察入微、能言善辯、寬宏大量、先公後私。" },
+      { key: "lin_angry", name: "藺相如（怒喝）", role: "趙國使臣・持璧倚柱", traits: "怒髮上衝冠，面對強秦威逼毫不畏懼，置生死於度外。" },
+      { key: "king_normal", name: "秦昭襄王（威嚴）", role: "秦國君主", traits: "雄才大略但貪婪狡詐，懂權衡利弊，終能禮遇相如。" },
+      { key: "king_angry", name: "秦昭襄王（暴怒）", role: "秦國君主", traits: "恃勢凌人，見相如抗節不屈而大怒，然投鼠忌器不敢破璧。" },
+      { key: "lian_po", name: "廉頗", role: "趙國良將・上卿", traits: "勇武有為、深謀遠慮；初時恃功自傲，終能知錯能改、肉袒負荊。" },
+      { key: "king_zhao", name: "趙惠文王", role: "趙國君主", traits: "雖畏強秦而優柔寡斷，但勝在虛心納諫、知人善任。" },
+      { key: "qin_advisor", name: "秦國謀臣", role: "秦廷大臣", traits: "澠池之會索要十五城祝壽，反被相如以「咸陽為壽」針鋒相對。" },
+      { key: "miao_xian", name: "宦者令繆賢", role: "趙國宦官令", traits: "知恩圖報、慧眼識才，側面襯托相如洞察形勢的智慧。" },
+      { key: "beauty", name: "宮廷美人", role: "章臺離宮侍從", traits: "秦王將和氏璧傳示美人與左右，反襯秦王全無償城之意。" },
+      { key: "guard", name: "秦殿重甲侍衛", role: "咸陽宮禁衛", traits: "刀戟森嚴，於秦廷與澠池壓陣，卻被相如「張目叱之」震懾退卻。" }
+    ];
+
+    const VIDEO_PARTS = {
+      1: {
+        title: "第一部・完璧歸趙 史詩回顧（第 1–10 回）",
+        slides: [
+          { type: "title", bg: "bg_palace", heading: "第一部：完璧歸趙", sub: "階段一：十回情節逐回總覽" },
+          { type: "cg", bg: "bg_zhao", num: "第 1–4 回", title: "雙雄出身・秦求寶璧・繆賢薦才・相如獻策", sub: "廉頗位尊而相如微賤；秦求十五城易璧，繆賢薦才，相如提出「寧許以負秦曲」自薦出使。" },
+          { type: "cg", bg: "clue_zhangtai", num: "第 5–6 回", title: "章臺受辱・智取寶璧", sub: "秦王在章臺傲慢接見，傳璧予妃子宮女及左右；相如細察微瑕借「璧有瑕」騙回寶璧。" },
+          { type: "cg", bg: "event_smash_jade", num: "第 7–10 回", title: "怒斥撞柱・暗度陳倉・秦廷對質・厚遇歸趙", sub: "相如持璧倚柱作勢撞柱，暗派從者歸璧；秦廷直斥秦失信願受湯鑊，終厚遇歸趙拜上大夫。" },
+          { type: "char", bg: "bg_palace", name: "藺相如", asset: "lin_angry", traits: ["智勇雙全", "觀察入微", "臨危不亂"], tech: "側面描寫、心理描寫、肖像與行動描寫。", quote: "「大王必欲急臣，臣頭今與璧俱碎於柱矣！」" }
+        ]
+      },
+      2: {
+        title: "第二部・澠池之會 史詩回顧（第 11–16 回）",
+        slides: [
+          { type: "title", bg: "bg_zhangtai", heading: "第二部：澠池之會", sub: "階段一：六回情節逐回總覽" },
+          { type: "cg", bg: "bg_zhao", num: "第 11–12 回", title: "秦約會盟・廉頗送別", sub: "廉頗與相如勸趙王赴會以免示弱；廉頗提議三十日不還立太子，並盛設重兵威懾秦國。" },
+          { type: "cg", bg: "clue_mianchi", num: "第 13 回", title: "逼王鼓瑟・御史暗記", sub: "秦王令趙王鼓瑟，前景秦御史提筆寫下「令趙王鼓瑟」，企圖載入史冊暗中貶低趙王。" },
+          { type: "cg", bg: "event_mianchi", num: "第 14–16 回", title: "以死擊缻・咸陽為壽・相如拜卿", sub: "相如五步之內迫秦王擊缻，反求咸陽為壽，歸國拜上卿位在廉頗之右。" },
+          { type: "char", bg: "bg_zhao", name: "廉頗", asset: "lian_po", traits: ["深謀遠慮", "勇武有為", "忠心護國"], tech: "行動與語言描寫：邊境設重兵以待秦。", quote: "「三十日不還，則請立太子為王，以絕秦望。」" }
+        ]
+      },
+      3: {
+        title: "第三部・負荊請罪 史詩回顧（第 17–20 回）",
+        slides: [
+          { type: "title", bg: "bg_zhao", heading: "第三部：負荊請罪", sub: "階段一：四回情節逐回總覽" },
+          { type: "cg", bg: "event_avoid", num: "第 17–18 回", title: "廉頗生怨・相如避讓", sub: "廉頗不甘位居相如之下，揚言必辱之；相如每朝稱病，出門更引車避匿。" },
+          { type: "cg", bg: "event_apology", num: "第 19–20 回", title: "道破苦心・刎頸之交", sub: "相如向門客道出「兩虎共鬥」及「先國家之急而後私讎」；廉頗肉袒負荊謝罪，結為刎頸之交。" },
+          { type: "char", bg: "bg_zhao", name: "藺相如與廉頗", asset: "lin_normal", traits: ["寬宏大量", "公而忘私", "勇於改過"], tech: "強烈對比、比喻論證（兩虎共鬥）、欲揚先抑。", quote: "「吾所以為此者，以先國家之急而後私讎也。」" }
+        ]
+      }
+    };
+
+    /* =========================================================
+       5. IndexedDB + localStorage 資產持久化管理
+       ========================================================= */
+    const DB_NAME = "LianPoLinXiangRu_21Slots_DB";
+    const DB_STORE = "customAssets";
+    let customAssets = {};
+    let assetStatus = {};
+    let idb = null;
+
+    function openDB() {
+      return new Promise(resolve => {
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+          };
+          req.onsuccess = e => { idb = e.target.result; resolve(idb); };
+          req.onerror = () => resolve(null);
+        } catch (err) { resolve(null); }
+      });
+    }
+
+    async function loadSavedAssets() {
+      const db = await openDB();
+      if (!db) return;
+      await new Promise(resolve => {
+        try {
+          const tx = db.transaction(DB_STORE, "readonly");
+          const cur = tx.objectStore(DB_STORE).openCursor();
+          cur.onsuccess = e => {
+            const c = e.target.result;
+            if (c) { customAssets[c.key] = c.value; assetStatus[c.key] = "custom"; c.continue(); }
+            else resolve();
+          };
+          cur.onerror = () => resolve();
+        } catch (err) { resolve(); }
+      });
+    }
+
+    async function saveCustomAsset(key, dataUrl) {
+      customAssets[key] = dataUrl;
+      assetStatus[key] = "custom";
+      if (idb) {
+        try {
+          const tx = idb.transaction(DB_STORE, "readwrite");
+          tx.objectStore(DB_STORE).put(dataUrl, key);
+        } catch (err) {}
+      }
+    }
+
+    async function clearCustomAssets() {
+      customAssets = {};
+      assetStatus = {};
+      if (idb) {
+        try {
+          const tx = idb.transaction(DB_STORE, "readwrite");
+          tx.objectStore(DB_STORE).clear();
+        } catch (err) {}
+      }
+    }
+
+    /* =========================================================
+       6. Web Audio API 全合成古風音效引擎
+       ========================================================= */
+    const Sound = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+      },
+      tone(freq, type = "sine", dur = 0.16, vol = 0.11, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      },
+      tick() { this.tone(480 + Math.random() * 90, "triangle", 0.032, 0.03); },
+      gong() {
+        this.tone(110, "sine", 0.52, 0.25);
+        this.tone(165, "triangle", 0.34, 0.16, 0.04);
+      },
+      correct() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, "triangle", 0.36, 0.11, i * 0.07));
+      },
+      shatter() {
+        this.tone(130, "sawtooth", 0.32, 0.16);
+        [1560, 2100, 2680].forEach((f, i) => this.tone(f, "sine", 0.16, 0.09, i * 0.025));
+      },
+      chime() {
+        this.tone(1174.66, "sine", 0.45, 0.12);
+        this.tone(1567.98, "sine", 0.55, 0.09, 0.08);
+      },
+      guzheng(freq) { this.tone(freq, "triangle", 1.1, 0.075); }
+    };
+
+    /* =========================================================
+       7. 遊戲核心狀態與 DOM 快取
+       ========================================================= */
+    const state = {
+      roundIdx: 0,
+      hp: 5,
+      maxHp: 5,
+      maxUnlockedRound: 1,
+      solvedClues: { zhangtai: false, jade: false, mianchi: false },
+      mistakes: JSON.parse(localStorage.getItem("lp_21_mistakes_v1") || "[]"),
+      mistakeFilter: "all",
+      clearConfirmArmed: false,
+      blendSoft: localStorage.getItem("lp_21_blend") !== "0", // 預設開啟立繪黑底柔化融合
+      typingTimer: null,
+      fullText: "",
+      isTyping: false,
+      roundCleared: false
+    };
+
+    const el = {
+      stage: document.getElementById("stage"),
+      bgImg: document.getElementById("bg-image"),
+      charLayer: document.getElementById("layer-characters"),
+      slotLeft: document.getElementById("slot-left"),
+      slotRight: document.getElementById("slot-right"),
+      charLeft: document.getElementById("char-left"),
+      charRight: document.getElementById("char-right"),
+      hudChapter: document.getElementById("hud-chapter"),
+      hudRound: document.getElementById("hud-round"),
+      jadeBar: document.getElementById("jade-bar"),
+      mistakeCount: document.getElementById("mistake-count"),
+      speakerName: document.getElementById("speaker-name"),
+      speakerRole: document.getElementById("speaker-role"),
+      dialogueText: document.getElementById("dialogue-text"),
+      pressHint: document.getElementById("press-hint"),
+      clearBox: document.getElementById("round-clear-box"),
+      clearDse: document.getElementById("clear-dse"),
+      clearQuote: document.getElementById("clear-quote"),
+      btnNextRound: document.getElementById("btn-next-round"),
+      optionsGrid: document.getElementById("options-grid"),
+      bottomContainer: document.getElementById("bottom-container"),
+      speedlines: document.getElementById("speedlines"),
+      stampOverlay: document.getElementById("stamp-overlay"),
+      stampText: document.getElementById("stamp-text"),
+      damageFlash: document.getElementById("damage-flash"),
+      toast: document.getElementById("toast-box")
+    };
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add("show");
+      clearTimeout(el.toast._t);
+      el.toast._t = setTimeout(() => el.toast.classList.remove("show"), 2600);
+    }
+
+    function saveMistakes() {
+      localStorage.setItem("lp_21_mistakes_v1", JSON.stringify(state.mistakes));
+      el.mistakeCount.textContent = state.mistakes.length;
+    }
+
+    /* =========================================================
+       8. 舞台背景、雙側立繪與 5 塊 SVG 和氏璧玉珮渲染
+       ========================================================= */
+    function loadBgSlot(assetKey, isEventCG) {
+      el.bgImg.classList.remove("loaded");
+      loadImgWithFallback(
+        el.bgImg,
+        assetKey,
+        () => {
+          el.bgImg.classList.add("loaded");
+          if (isEventCG) el.charLayer.classList.add("event-hidden");
+        },
+        () => {
+          el.bgImg.classList.remove("loaded");
+          if (isEventCG) el.charLayer.classList.add("event-hidden");
+        }
+      );
+    }
+
+    function loadCharSlot(imgEl, assetKey, enterClass) {
+      imgEl.classList.remove("loaded", "enter-left", "enter-right");
+      imgEl.classList.toggle("blend-soft", state.blendSoft);
+      if (!assetKey) return;
+      loadImgWithFallback(
+        imgEl,
+        assetKey,
+        () => {
+          imgEl.classList.add("loaded");
+          void imgEl.offsetWidth;
+          if (enterClass) imgEl.classList.add(enterClass);
+        },
+        () => {
+          imgEl.classList.remove("loaded");
+        }
+      );
+    }
+
+    function renderPortraits(r, overrideLeft = null, overrideRight = null) {
+      if (r.isEventCG) {
+        el.charLayer.classList.add("event-hidden");
+        return;
+      }
+      el.charLayer.classList.remove("event-hidden");
+      loadCharSlot(el.charLeft, overrideLeft || r.left, "enter-left");
+      loadCharSlot(el.charRight, overrideRight || r.right, "enter-right");
+      el.slotLeft.classList.toggle("speaking", r.activeSide === "left");
+      el.slotLeft.classList.toggle("dimmed", r.activeSide !== "left");
+      el.slotRight.classList.toggle("speaking", r.activeSide === "right");
+      el.slotRight.classList.toggle("dimmed", r.activeSide !== "right");
+    }
+
+    function renderJadeHP() {
+      el.jadeBar.innerHTML = "";
+      for (let i = 0; i < state.maxHp; i++) {
+        const d = document.createElement("div");
+        d.id = `jade-token-${i}`;
+        d.className = "jade-token" + (i >= state.hp ? " broken" : "");
+        d.innerHTML = `
+          <svg viewBox="0 0 36 36" width="22" height="22">
+            <defs>
+              <radialGradient id="jg${i}" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#f7fee7"/>
+                <stop offset="55%" stop-color="#bbf7d0"/>
+                <stop offset="100%" stop-color="#65a30d"/>
+              </radialGradient>
+            </defs>
+            <path d="M18,2 A16,16 0 1,0 18,34 A16,16 0 1,0 18,2 Z M18,12 A6,6 0 1,1 18,24 A6,6 0 1,1 18,12 Z"
+                  fill="url(#jg${i})" fill-rule="evenodd" stroke="#E8C96D" stroke-width="2"/>
+          </svg>`;
+        el.jadeBar.appendChild(d);
+      }
+    }
+
+    /* =========================================================
+       9. 回合推進、打字機與答對／答錯懲罰重試邏輯（b 版規則）
+       ========================================================= */
+    function typeDialogue(text) {
+      clearInterval(state.typingTimer);
+      state.fullText = text;
+      state.isTyping = true;
+      el.dialogueText.textContent = "";
+      let i = 0;
+      state.typingTimer = setInterval(() => {
+        i++;
+        el.dialogueText.textContent = text.slice(0, i);
+        if (i % 3 === 0) Sound.tick();
+        if (i >= text.length) {
+          clearInterval(state.typingTimer);
+          state.isTyping = false;
+        }
+      }, 22);
+    }
+
+    function finishTyping() {
+      if (state.isTyping) {
+        clearInterval(state.typingTimer);
+        el.dialogueText.textContent = state.fullText;
+        state.isTyping = false;
+      }
+    }
+
+    function triggerDrama(label, withSpeed = true) {
+      Sound.gong();
+      el.stage.classList.remove("shake");
+      void el.stage.offsetWidth;
+      el.stage.classList.add("shake");
+      el.stampText.textContent = label;
+      el.stampOverlay.classList.remove("active");
+      void el.stampOverlay.offsetWidth;
+      el.stampOverlay.classList.add("active");
+      if (withSpeed) {
+        el.speedlines.classList.add("active");
+        setTimeout(() => el.speedlines.classList.remove("active"), 1150);
+      }
+    }
+
+    function renderRound(idx) {
+      state.roundIdx = idx;
+      state.roundCleared = false;
+      const r = ROUNDS[idx];
+      if (!r) return;
+      if (r.id > state.maxUnlockedRound) state.maxUnlockedRound = r.id;
+
+      el.hudChapter.textContent = r.act;
+      el.hudRound.textContent = `第 ${r.id} / ${ROUNDS.length} 回：${r.title}`;
+      el.speakerName.textContent = r.speaker;
+      el.speakerRole.textContent = r.role;
+      el.pressHint.classList.remove("visible");
+      el.pressHint.textContent = `【威懾提示】${r.press}`;
+      el.clearBox.classList.remove("visible");
+
+      loadBgSlot(r.bg, Boolean(r.isEventCG));
+      renderPortraits(r);
+      typeDialogue(r.text);
+      renderChoices(r);
+      renderChapterDrawer();
+
+      if (r.clueId && !state.solvedClues[r.clueId]) {
+        setTimeout(() => openClueScene(r.clueId, false), 350);
+      }
+    }
+
+    function renderChoices(r) {
+      el.optionsGrid.innerHTML = "";
+      const keys = ["A", "B", "C", "D"];
+      r.choices.forEach((ch, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="opt-key">${keys[idx]}</span><span class="opt-text">${ch.text}</span>`;
+        btn.addEventListener("click", () => handleChoice(r, idx, btn));
+        el.optionsGrid.appendChild(btn);
+      });
+    }
+
+    function handleChoice(r, chosenIdx, btnEl) {
+      if (state.roundCleared) return;
+      finishTyping();
+
+      if (chosenIdx === r.correctIdx) {
+        state.roundCleared = true;
+        Sound.correct();
+        if (!r.isEventCG) renderPortraits(r, "lin_angry", null);
+        triggerDrama(r.shout || "大王且慢！", true);
+        el.optionsGrid.innerHTML = "";
+        el.clearDse.textContent = `DSE 考點：${r.dse}`;
+        el.clearQuote.textContent = `【原文金句】${r.quote}`;
+        el.btnNextRound.textContent =
+          (r.id === 10 || r.id === 16 || r.id === 20) ? "觀看本部史詩回顧影片 ▶" : "進入下一回 ▶";
+        setTimeout(() => el.clearBox.classList.add("visible"), 560);
+      } else {
+        // 答錯規則：扣 1 玉、只鎖定標紅該錯誤選項、不劇透正解、留在同回重試
+        btnEl.disabled = true;
+        btnEl.classList.add("wrong-locked");
+        Sound.shatter();
+        if (!r.isEventCG) renderPortraits(r, "lin_normal", "king_angry");
+
+        const lostIdx = state.hp - 1;
+        const tok = document.getElementById(`jade-token-${lostIdx}`);
+        if (tok) {
+          const rect = tok.getBoundingClientRect();
+          spawnJadeShatter(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+        state.hp = Math.max(0, state.hp - 1);
+        renderJadeHP();
+
+        el.stage.classList.remove("shake");
+        void el.stage.offsetWidth;
+        el.stage.classList.add("shake");
+        el.damageFlash.classList.remove("active");
+        void el.damageFlash.offsetWidth;
+        el.damageFlash.classList.add("active");
+
+        recordMistake(r, chosenIdx);
+
+        if (state.hp <= 0) {
+          setTimeout(triggerGameOver, 650);
+        } else {
+          document.getElementById("wrong-reason-text").textContent = r.choices[chosenIdx].reason;
+          document.getElementById("wrong-hint-text").textContent = `【威懾提示】${r.press}`;
+          document.getElementById("modal-wrong").classList.add("active");
+        }
+      }
+    }
+
+    function recordMistake(r, wrongIdx) {
+      const wrong = r.choices[wrongIdx];
+      const right = r.choices[r.correctIdx];
+      if (!state.mistakes.find(m => m.roundId === r.id && m.wrongText === wrong.text)) {
+        state.mistakes.unshift({
+          uid: Date.now() + Math.random(),
+          roundId: r.id,
+          part: r.part,
+          title: r.title,
+          question: r.text,
+          wrongText: wrong.text,
+          reason: wrong.reason,
+          correctText: right.text,
+          quote: r.quote,
+          dse: r.dse,
+          reviewed: false
+        });
+        saveMistakes();
+      }
+    }
+
+    /* =========================================================
+       10. 三大青銅鏤空放大鏡現場搜證引擎（2x 光學放大 + 手柄 + 雙路徑）
+       ========================================================= */
+    const clueOverlay = document.getElementById("clue-overlay");
+    const clueWrap = document.getElementById("clue-wrap");
+    const clueCanvas = document.getElementById("clue-canvas");
+    const clueCtx = clueCanvas.getContext("2d");
+    const clueHintBanner = document.getElementById("clue-hint-banner");
+    const clueFoundCard = document.getElementById("clue-found-card");
+
+    const clueOffscreen = document.createElement("canvas");
+    clueOffscreen.width = 1600;
+    clueOffscreen.height = 900;
+    const clueOffCtx = clueOffscreen.getContext("2d");
+
+    const clueState = {
+      active: false,
+      sceneId: "zhangtai",
+      practiceMode: false,
+      mx: 0.5,
+      my: 0.5,
+      foundIds: new Set(),
+      hoverHotspot: null,
+      chimePlayedFor: null,
+      rippleUntil: 0,
+      animId: null
+    };
+
+    function openClueFromMenu(sceneId) {
+      document.getElementById("modal-clue-menu").classList.remove("active");
+      document.getElementById("title-screen").classList.remove("active");
+      openClueScene(sceneId, true);
+    }
+
+    function openClueScene(sceneId, isPractice = false) {
+      const scene = CLUE_SCENES[sceneId];
+      if (!scene) return;
+      clueState.active = true;
+      clueState.sceneId = sceneId;
+      clueState.practiceMode = isPractice;
+      clueState.foundIds = new Set();
+      clueState.hoverHotspot = null;
+      clueState.chimePlayedFor = null;
+      clueState.rippleUntil = 0;
+
+      document.getElementById("clue-title").textContent = scene.title;
+      document.getElementById("clue-sub").textContent = scene.sub;
+      clueHintBanner.classList.remove("found");
+      clueFoundCard.classList.remove("visible");
+      clueOverlay.classList.add("active");
+      renderClueChecklist();
+
+      const rect = clueWrap.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      clueCanvas.width = Math.max(800, Math.floor(rect.width * dpr));
+      clueCanvas.height = Math.max(450, Math.floor(rect.height * dpr));
+
+      loadCanvasImgWithFallback(
+        scene.assetKey,
+        img => {
+          const W = 1600, H = 900;
+          const scale = Math.max(W / img.width, H / img.height);
+          const dw = img.width * scale, dh = img.height * scale;
+          clueOffCtx.clearRect(0, 0, W, H);
+          clueOffCtx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        },
+        () => drawClueFallbackScene(scene.id)
+      );
+
+      cancelAnimationFrame(clueState.animId);
+      clueLoop();
+    }
+
+    function renderClueChecklist() {
+      const scene = CLUE_SCENES[clueState.sceneId];
+      const box = document.getElementById("clue-checklist");
+      box.innerHTML = `<span class="clue-progress-pill">已發現 ${clueState.foundIds.size} / ${scene.hotspots.length}</span>`;
+      scene.hotspots.forEach((h, i) => {
+        const done = clueState.foundIds.has(h.id);
+        const chip = document.createElement("div");
+        chip.className = "clue-chip" + (done ? " found" : "");
+        chip.textContent = done ? `✓ ${h.label}` : `○ 待查破綻 ${i + 1}`;
+        box.appendChild(chip);
+      });
+    }
+
+    function drawClueFallbackScene(sceneId) {
+      const ctx = clueOffCtx;
+      const W = 1600, H = 900;
+      ctx.clearRect(0, 0, W, H);
+
+      if (sceneId === "zhangtai") {
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.35, 80, W * 0.5, H * 0.5, 950);
+        bg.addColorStop(0, "#382214"); bg.addColorStop(0.6, "#1a110b"); bg.addColorStop(1, "#0b0806");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "#C59B27"; ctx.lineWidth = 4; ctx.strokeRect(18, 18, W - 36, H - 36);
+        // 破綻一區域示意（0.33-0.56）
+        ctx.fillStyle = "rgba(38,22,16,0.9)"; ctx.fillRect(528, 270, 368, 324);
+        ctx.strokeStyle = "#E8C96D"; ctx.lineWidth = 3; ctx.strokeRect(528, 270, 368, 324);
+        ctx.fillStyle = "#eaf2dc"; ctx.beginPath(); ctx.arc(712, 432, 52, 0, Math.PI * 2); ctx.arc(712, 432, 18, 0, Math.PI * 2, true); ctx.fill("evenodd");
+        ctx.fillStyle = "#E8C96D"; ctx.font = "700 28px 'Ma Shan Zheng'"; ctx.textAlign = "center";
+        ctx.fillText("傳璧示美人及左右", 712, 540);
+        // 破綻二區域示意（0.57-0.78）
+        ctx.fillStyle = "rgba(28,18,12,0.92)"; ctx.fillRect(912, 252, 336, 360);
+        ctx.strokeStyle = "#C59B27"; ctx.strokeRect(912, 252, 336, 360);
+        ctx.fillStyle = "#E8C96D"; ctx.font = "700 32px 'Ma Shan Zheng'";
+        ctx.fillText("章臺列觀・禮節傲慢", 1080, 420);
+      } else if (sceneId === "jade") {
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.5, 60, W * 0.5, H * 0.5, 900);
+        bg.addColorStop(0, "#421716"); bg.addColorStop(0.58, "#1c0c0a"); bg.addColorStop(1, "#0b0806");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        const cx = W * 0.5, cy = H * 0.5;
+        ctx.fillStyle = "#e8e2ce";
+        ctx.beginPath(); ctx.arc(cx, cy, 320, 0, Math.PI * 2); ctx.arc(cx, cy, 112, 0, Math.PI * 2, true); ctx.fill("evenodd");
+        ctx.strokeStyle = "#5a3b24"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(W * 0.575, H * 0.435); ctx.lineTo(W * 0.60, H * 0.41); ctx.lineTo(W * 0.625, H * 0.382); ctx.stroke();
+      } else if (sceneId === "mianchi") {
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.4, 80, W * 0.5, H * 0.5, 950);
+        bg.addColorStop(0, "#2f2116"); bg.addColorStop(0.6, "#16100b"); bg.addColorStop(1, "#090705");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "#C59B27"; ctx.lineWidth = 4; ctx.strokeRect(18, 18, W - 36, H - 36);
+        // 破綻一（右側趙王鼓瑟）
+        ctx.fillStyle = "rgba(35,22,15,0.9)"; ctx.fillRect(832, 216, 528, 495);
+        ctx.strokeStyle = "#C59B27"; ctx.strokeRect(832, 216, 528, 495);
+        ctx.fillStyle = "#E8C96D"; ctx.font = "700 36px 'Ma Shan Zheng'"; ctx.textAlign = "center";
+        ctx.fillText("秦王令趙王鼓瑟", 1096, 480);
+        // 破綻二（左下秦御史提筆暗記）
+        ctx.fillStyle = "rgba(38,18,16,0.9)"; ctx.fillRect(224, 432, 560, 378);
+        ctx.strokeStyle = "#DC2626"; ctx.strokeRect(224, 432, 560, 378);
+        ctx.fillStyle = "#fca5a5"; ctx.font = "700 36px 'Ma Shan Zheng'";
+        ctx.fillText("秦御史提筆暗記", 504, 630);
+      }
+    }
+
+    function clueLoop() {
+      if (!clueState.active) return;
+      drawClueFrame();
+      clueState.animId = requestAnimationFrame(clueLoop);
+    }
+
+    function drawClueFrame() {
+      const scene = CLUE_SCENES[clueState.sceneId];
+      const w = clueCanvas.width, h = clueCanvas.height;
+      clueCtx.clearRect(0, 0, w, h);
+
+      clueCtx.drawImage(clueOffscreen, 0, 0, w, h);
+      clueCtx.fillStyle = "rgba(10, 7, 5, 0.36)";
+      clueCtx.fillRect(0, 0, w, h);
+
+      // 已發現破綻：留下金色標記圈
+      scene.hotspots.forEach(hs => {
+        if (clueState.foundIds.has(hs.id)) {
+          clueCtx.save();
+          clueCtx.beginPath();
+          clueCtx.arc(hs.cx * w, hs.cy * h, Math.min(w, h) * 0.085, 0, Math.PI * 2);
+          clueCtx.strokeStyle = "#E8C96D";
+          clueCtx.lineWidth = 4;
+          clueCtx.shadowColor = "rgba(232,201,109,0.85)";
+          clueCtx.shadowBlur = 16;
+          clueCtx.stroke();
+          clueCtx.restore();
+        }
+      });
+
+      // 提示金色波紋
+      const now = performance.now();
+      if (now < clueState.rippleUntil) {
+        const pulse = (now % 900) / 900;
+        scene.hotspots.forEach(hs => {
+          if (!clueState.foundIds.has(hs.id)) {
+            clueCtx.save();
+            clueCtx.beginPath();
+            clueCtx.arc(hs.cx * w, hs.cy * h, (20 + pulse * 68) * (w / 1000), 0, Math.PI * 2);
+            clueCtx.strokeStyle = `rgba(253, 224, 71, ${1 - pulse})`;
+            clueCtx.lineWidth = 4;
+            clueCtx.stroke();
+            clueCtx.restore();
+          }
+        });
+      }
+
+      // 偵測矩形熱區命中
+      let hit = null;
+      for (const hs of scene.hotspots) {
+        if (!clueState.foundIds.has(hs.id)) {
+          if (clueState.mx >= hs.x1 && clueState.mx <= hs.x2 && clueState.my >= hs.y1 && clueState.my <= hs.y2) {
+            hit = hs;
+            break;
+          }
+        }
+      }
+      clueState.hoverHotspot = hit;
+      clueHintBanner.classList.toggle("found", Boolean(hit));
+      if (hit && clueState.chimePlayedFor !== hit.id) {
+        clueState.chimePlayedFor = hit.id;
+        Sound.chime();
+      } else if (!hit) {
+        clueState.chimePlayedFor = null;
+      }
+
+      // 青銅鏤空放大鏡（2x 真實局部放大 + 手柄 + 玻璃曲面反光）
+      const jitterX = hit ? (Math.random() - 0.5) * 4 : 0;
+      const jitterY = hit ? (Math.random() - 0.5) * 4 : 0;
+      const px = clueState.mx * w + jitterX;
+      const py = clueState.my * h + jitterY;
+      const lensR = Math.min(w, h) * 0.165;
+
+      // 手柄（右下 45 度）
+      clueCtx.save();
+      clueCtx.translate(px, py);
+      clueCtx.rotate(Math.PI / 4);
+      const hg = clueCtx.createLinearGradient(lensR, -10, lensR + lensR * 0.9, 10);
+      hg.addColorStop(0, "#C59B27");
+      hg.addColorStop(0.5, "#6b4f15");
+      hg.addColorStop(1, "#3d2a0d");
+      clueCtx.fillStyle = hg;
+      clueCtx.beginPath();
+      clueCtx.roundRect(lensR - 2, -lensR * 0.11, lensR * 0.85, lensR * 0.22, 8);
+      clueCtx.fill();
+      clueCtx.strokeStyle = "#E8C96D";
+      clueCtx.lineWidth = 2;
+      clueCtx.stroke();
+      clueCtx.restore();
+
+      // 2x 局部光學放大
+      clueCtx.save();
+      clueCtx.beginPath();
+      clueCtx.arc(px, py, lensR, 0, Math.PI * 2);
+      clueCtx.clip();
+      clueCtx.translate(px, py);
+      clueCtx.scale(2.0, 2.0);
+      clueCtx.translate(-px, -py);
+      clueCtx.drawImage(clueOffscreen, 0, 0, w, h);
+      clueCtx.restore();
+
+      // 玻璃曲面高光與青銅圓框
+      clueCtx.save();
+      const glass = clueCtx.createRadialGradient(px - lensR * 0.35, py - lensR * 0.35, lensR * 0.05, px, py, lensR);
+      glass.addColorStop(0, "rgba(255,255,255,0.28)");
+      glass.addColorStop(0.55, "rgba(255,255,255,0.03)");
+      glass.addColorStop(1, "rgba(197,155,39,0.22)");
+      clueCtx.beginPath();
+      clueCtx.arc(px, py, lensR, 0, Math.PI * 2);
+      clueCtx.fillStyle = glass;
+      clueCtx.fill();
+
+      clueCtx.lineWidth = Math.max(5, w * 0.007);
+      clueCtx.strokeStyle = hit ? "#FDE047" : "#C59B27";
+      clueCtx.shadowColor = hit ? "rgba(253, 224, 71, 0.95)" : "rgba(0,0,0,0.85)";
+      clueCtx.shadowBlur = hit ? 28 : 14;
+      clueCtx.stroke();
+
+      clueCtx.shadowBlur = 0;
+      clueCtx.strokeStyle = hit ? "rgba(253, 224, 71, 0.85)" : "rgba(232, 201, 109, 0.55)";
+      clueCtx.lineWidth = 1.5;
+      clueCtx.beginPath();
+      clueCtx.moveTo(px - 14, py); clueCtx.lineTo(px + 14, py);
+      clueCtx.moveTo(px, py - 14); clueCtx.lineTo(px, py + 14);
+      clueCtx.stroke();
+      clueCtx.restore();
+    }
+
+    function updateCluePos(clientX, clientY) {
+      const rect = clueWrap.getBoundingClientRect();
+      clueState.mx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      clueState.my = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+    }
+
+    clueWrap.addEventListener("mousemove", e => updateCluePos(e.clientX, e.clientY));
+    clueWrap.addEventListener("touchmove", e => {
+      if (e.touches[0]) { e.preventDefault(); updateCluePos(e.touches[0].clientX, e.touches[0].clientY); }
+    }, { passive: false });
+
+    clueWrap.addEventListener("click", () => {
+      if (!clueState.active) return;
+      const scene = CLUE_SCENES[clueState.sceneId];
+      if (clueState.hoverHotspot) {
+        const hs = clueState.hoverHotspot;
+        clueState.foundIds.add(hs.id);
+        Sound.correct();
+        renderClueChecklist();
+
+        document.getElementById("clue-found-title").textContent = `✓ 已發現破綻：${hs.label}`;
+        document.getElementById("clue-found-desc").textContent = hs.desc;
+        clueFoundCard.classList.add("visible");
+        clearTimeout(clueFoundCard._t);
+        clueFoundCard._t = setTimeout(() => clueFoundCard.classList.remove("visible"), 3600);
+
+        if (clueState.foundIds.size >= scene.hotspots.length) {
+          state.solvedClues[scene.id] = true;
+          setTimeout(() => {
+            closeClueScene();
+            triggerDrama(scene.stamp, true);
+            showToast(`搜證完成！已解鎖關鍵證物「${scene.unlockEvidence}」`);
+          }, 1100);
+        }
+      } else {
+        showToast("此處未見異樣，請移動青銅放大鏡細察，或點擊「💡 搜證提示」。");
+      }
+    });
+
+    function closeClueScene() {
+      clueState.active = false;
+      cancelAnimationFrame(clueState.animId);
+      clueOverlay.classList.remove("active");
+    }
+
+    /* =========================================================
+       11. 湯鑊之刑 Game Over 與背景燭火／玉碎粒子
+       ========================================================= */
+    const pCanvas = document.getElementById("particle-canvas");
+    const pCtx = pCanvas.getContext("2d");
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let dustParticles = [], shatterParticles = [], goAnimId = null;
+
+    function resizeCanvases() {
+      pCanvas.width = window.innerWidth;
+      pCanvas.height = window.innerHeight;
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+      dustParticles = Array.from({ length: 42 }, () => ({
+        x: Math.random() * pCanvas.width,
+        y: Math.random() * pCanvas.height,
+        r: 0.9 + Math.random() * 2.1,
+        vy: -0.25 - Math.random() * 0.55,
+        vx: (Math.random() - 0.5) * 0.35,
+        alpha: 0.18 + Math.random() * 0.45
+      }));
+    }
+
+    function spawnJadeShatter(cx, cy) {
+      for (let i = 0; i < 36; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 2.5 + Math.random() * 7;
+        shatterParticles.push({
+          x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5,
+          size: 3 + Math.random() * 6, rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.28, life: 1.0,
+          color: i % 3 === 0 ? "#E8C96D" : "#bbf7d0"
+        });
+      }
+    }
+
+    function animateParticles() {
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      dustParticles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.y < -8) { p.y = pCanvas.height + 8; p.x = Math.random() * pCanvas.width; }
+        pCtx.beginPath();
+        pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        pCtx.fillStyle = `rgba(232, 201, 109, ${p.alpha})`;
+        pCtx.fill();
+      });
+
+      if (shatterParticles.length > 0) {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        shatterParticles = shatterParticles.filter(s => s.life > 0.02);
+        shatterParticles.forEach(s => {
+          s.x += s.vx; s.y += s.vy; s.vy += 0.24; s.rot += s.vrot; s.life -= 0.02;
+          fxCtx.save();
+          fxCtx.globalAlpha = s.life;
+          fxCtx.translate(s.x, s.y);
+          fxCtx.rotate(s.rot);
+          fxCtx.fillStyle = s.color;
+          fxCtx.fillRect(-s.size / 2, -s.size / 2, s.size, s.size * 0.7);
+          fxCtx.restore();
+        });
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    function triggerGameOver() {
+      closeClueScene();
+      const r = ROUNDS[state.roundIdx];
+      const goBg = document.getElementById("gameover-bg");
+      goBg.style.display = "none";
+      loadImgWithFallback(
+        goBg,
+        "bg_cauldron",
+        () => { goBg.style.display = "block"; },
+        () => { goBg.style.display = "none"; }
+      );
+      document.getElementById("gameover-stats").textContent =
+        `五塊和氏璧玉珮已盡數碎裂｜止步於第 ${r.id} 回《${r.title}》`;
+      document.getElementById("gameover-screen").classList.add("active");
+
+      const c = document.getElementById("gameover-canvas");
+      const ctx = c.getContext("2d");
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const sparks = Array.from({ length: 72 }, () => ({
+        x: Math.random() * c.width, y: c.height + Math.random() * 140,
+        r: 2 + Math.random() * 5, vy: 1.6 + Math.random() * 3.2,
+        vx: (Math.random() - 0.5) * 1.5, alpha: 0.4 + Math.random() * 0.55
+      }));
+      function loopGO() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        sparks.forEach(s => {
+          s.y -= s.vy; s.x += s.vx;
+          if (s.y < -10) { s.y = c.height + 20; s.x = Math.random() * c.width; }
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, ${105 + Math.floor(Math.random() * 85)}, 28, ${s.alpha})`;
+          ctx.fill();
+        });
+        goAnimId = requestAnimationFrame(loopGO);
+      }
+      cancelAnimationFrame(goAnimId);
+      loopGO();
+    }
+
+    /* =========================================================
+       12. 素材管理（21 槽位）、章節目錄、案卷、錯題簿與史詩回顧播放器
+       ========================================================= */
+    function renderAssetGrid() {
+      const grid = document.getElementById("asset-grid");
+      grid.innerHTML = "";
+      Object.keys(DEFAULT_ASSETS).forEach(key => {
+        const isCustom = Boolean(customAssets[key]);
+        const st = isCustom ? "custom" : (assetStatus[key] || "miss");
+        const stLabel = st === "custom" ? "已手動覆寫" : (st === "ok" ? "已載入" : "預設佔位");
+        const stClass = st === "custom" ? "status-custom" : (st === "ok" ? "status-ok" : "status-miss");
+        const card = document.createElement("div");
+        card.className = "asset-card";
+        card.innerHTML = `
+          <div class="asset-thumb-wrap">
+            <img class="asset-thumb" alt="${ASSET_LABELS[key]}" />
+            <div class="asset-thumb-fallback">
+              <span>${ASSET_LABELS[key].slice(0, 4)}</span>
+              <code>${key}</code>
+            </div>
+          </div>
+          <div class="asset-meta">
+            <strong>${ASSET_LABELS[key]}</strong>
+            <span class="status-tag ${stClass}">${stLabel}</span>
+          </div>
+          <div style="font-size:0.72rem; color:var(--parchment-dim);">鍵名：<code>${key}</code></div>
+          <label class="mini-btn" style="text-align:center; display:block;">
+            選檔替換
+            <input type="file" accept="image/*" style="display:none;" />
+          </label>
+        `;
+        const imgEl = card.querySelector(".asset-thumb");
+        const fbEl = card.querySelector(".asset-thumb-fallback");
+        const tagEl = card.querySelector(".status-tag");
+        loadImgWithFallback(
+          imgEl,
+          key,
+          () => {
+            imgEl.style.display = "block";
+            fbEl.style.display = "none";
+            if (!customAssets[key]) {
+              tagEl.className = "status-tag status-ok";
+              tagEl.textContent = "已載入";
+            }
+          },
+          () => {
+            imgEl.style.display = "none";
+            fbEl.style.display = "flex";
+            if (!customAssets[key]) {
+              tagEl.className = "status-tag status-miss";
+              tagEl.textContent = "預設佔位";
+            }
+          }
+        );
+        card.querySelector("input").addEventListener("change", e => {
+          const f = e.target.files[0];
+          if (f) readAssetFile(key, f);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function normalizeKey(filename) {
+      let base = filename.toLowerCase().replace(/(\.(png|jpg|jpeg|webp|gif))+$/i, "");
+      base = base.replace(/[\s-]+/g, "_");
+      if (DEFAULT_ASSETS[base]) return base;
+      return Object.keys(DEFAULT_ASSETS).find(k => base.includes(k)) || null;
+    }
+
+    function readAssetFile(key, file) {
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        await saveCustomAsset(key, ev.target.result);
+        renderAssetGrid();
+        renderRound(state.roundIdx);
+        showToast(`已載入素材：${ASSET_LABELS[key]}`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleBatchFiles(files) {
+      let matched = 0;
+      for (const f of Array.from(files)) {
+        const key = normalizeKey(f.name);
+        if (key) {
+          matched++;
+          await new Promise(res => {
+            const reader = new FileReader();
+            reader.onload = async ev => { await saveCustomAsset(key, ev.target.result); res(); };
+            reader.readAsDataURL(f);
+          });
+        }
+      }
+      renderAssetGrid();
+      renderRound(state.roundIdx);
+      showToast(matched > 0 ? `成功智慧配對並載入 ${matched} 張 CG 素材！` : "未能自動配對檔名，請確認檔名包含預設鍵名。");
+    }
+
+    function renderChapterDrawer() {
+      const box = document.getElementById("chapter-list");
+      box.innerHTML = "";
+      ROUNDS.forEach((r, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "drawer-item" + (idx === state.roundIdx ? " current" : "");
+        btn.innerHTML = `<span><strong style="color:var(--gold-bright);">第 ${r.id} 回</strong> ${r.title}</span><span>${r.clueId ? "🔍" : ""}</span>`;
+        btn.addEventListener("click", () => {
+          document.getElementById("chapter-drawer").classList.remove("open");
+          document.getElementById("title-screen").classList.remove("active");
+          document.getElementById("gameover-screen").classList.remove("active");
+          if (state.hp <= 0) { state.hp = state.maxHp; renderJadeHP(); }
+          renderRound(idx);
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function renderDossierTab(tab) {
+      document.getElementById("tab-ev").classList.toggle("active", tab === "evidence");
+      document.getElementById("tab-pr").classList.toggle("active", tab === "profiles");
+      const box = document.getElementById("dossier-content");
+      if (tab === "evidence") {
+        box.innerHTML = EVIDENCE_LIST.map(ev => {
+          const unlocked = state.maxUnlockedRound >= ev.unlock;
+          return `
+            <div class="record-card" style="opacity:${unlocked ? 1 : 0.48};">
+              <strong style="color:var(--gold-bright);">${unlocked ? ev.icon + " " + ev.name : "🔒 未解鎖證物（第 " + ev.unlock + " 回解鎖）"}</strong>
+              <p class="justify-text" style="font-size:0.86rem; margin-top:5px;">${unlocked ? ev.desc : "推進劇情或完成現場搜證以解鎖此關鍵證物。"}</p>
+            </div>`;
+        }).join("");
+      } else {
+        box.innerHTML = "";
+        const grid = document.createElement("div");
+        grid.className = "asset-grid";
+        PROFILES_LIST.forEach(p => {
+          const card = document.createElement("div");
+          card.className = "asset-card";
+          card.innerHTML = `
+            <div class="asset-thumb-wrap">
+              <img class="asset-thumb" alt="${p.name}" />
+              <div class="asset-thumb-fallback">
+                <span>${p.name.slice(0, 4)}</span>
+                <code>${p.key}</code>
+              </div>
+            </div>
+            <strong style="color:var(--gold-bright);">${p.name}</strong>
+            <div style="font-size:0.74rem; color:var(--parchment-dim);">${p.role}</div>
+            <p class="justify-text" style="font-size:0.8rem; color:var(--parchment);">${p.traits}</p>
+          `;
+          const imgEl = card.querySelector(".asset-thumb");
+          const fbEl = card.querySelector(".asset-thumb-fallback");
+          loadImgWithFallback(
+            imgEl, p.key,
+            () => { imgEl.style.display = "block"; fbEl.style.display = "none"; },
+            () => { imgEl.style.display = "none"; fbEl.style.display = "flex"; }
+          );
+          grid.appendChild(card);
+        });
+        box.appendChild(grid);
+      }
+    }
+
+    function setMistakeFilter(f) {
+      state.mistakeFilter = f;
+      document.querySelectorAll(".mistake-filter").forEach(b => {
+        b.classList.toggle("active", String(b.dataset.f) === String(f));
+      });
+      renderMistakesModal();
+    }
+
+    function renderMistakesModal() {
+      const box = document.getElementById("mistakes-list");
+      const filtered = state.mistakeFilter === "all"
+        ? state.mistakes
+        : state.mistakes.filter(m => m.part === Number(state.mistakeFilter));
+      document.getElementById("mistake-stats").textContent = `共收錄 ${state.mistakes.length} 條錯題（目前顯示 ${filtered.length} 條）`;
+      if (filtered.length === 0) {
+        box.innerHTML = `<p style="text-align:center; padding:28px 0; color:var(--parchment-dim);">目前尚無錯題紀錄！閣下外交策論滴水不漏，繼續保持！</p>`;
+        return;
+      }
+      box.innerHTML = "";
+      filtered.forEach(m => {
+        const card = document.createElement("div");
+        card.className = "record-card" + (m.reviewed ? " mastered" : "");
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <strong style="color:var(--gold-bright);">第 ${m.roundId} 回：${m.title}</strong>
+            <div style="display:flex; gap:6px;">
+              <button class="mini-btn btn-redo">🔄 重做此題</button>
+              <button class="mini-btn btn-rev">${m.reviewed ? "✓ 已溫習" : "標記已溫習"}</button>
+            </div>
+          </div>
+          <div class="justify-text" style="font-size:0.84rem; color:#fca5a5;">✗ 誤選：${m.wrongText}（${m.reason}）</div>
+          <div class="justify-text" style="font-size:0.84rem; color:#86efac; margin-top:4px;">✓ 正確策略：${m.correctText}</div>
+          <div class="quote-box justify-text">${m.quote}</div>
+          <div class="justify-text" style="font-size:0.82rem; color:var(--parchment-dim);">DSE 考點：${m.dse}</div>
+        `;
+        card.querySelector(".btn-redo").addEventListener("click", () => {
+          document.getElementById("modal-mistakes").classList.remove("active");
+          document.getElementById("gameover-screen").classList.remove("active");
+          document.getElementById("title-screen").classList.remove("active");
+          if (state.hp <= 0) { state.hp = state.maxHp; renderJadeHP(); }
+          renderRound(m.roundId - 1);
+        });
+        card.querySelector(".btn-rev").addEventListener("click", () => {
+          m.reviewed = !m.reviewed;
+          saveMistakes();
+          renderMistakesModal();
+        });
+        box.appendChild(card);
+      });
+    }
+
+    /* 16:9 史詩回顧動態影片播放器（支援真實 CG 輪播） */
+    const vidCanvas = document.getElementById("video-canvas");
+    const vidCtx = vidCanvas.getContext("2d");
+    const vidImgCache = {};
+    const vid = {
+      part: 1, autoAdvance: false, playing: false, speed: 1,
+      bgm: true, tts: false, elapsed: 0, total: 30, lastTs: 0,
+      raf: null, lastSlide: -1, bgmTimer: null
+    };
+
+    function preloadVideoImage(key) {
+      if (vidImgCache[key] !== undefined) return;
+      vidImgCache[key] = null;
+      loadCanvasImgWithFallback(key, img => { vidImgCache[key] = img; }, () => { vidImgCache[key] = null; });
+    }
+
+    function openVideoSummary(partNum, autoAdvance = false) {
+      vid.part = partNum;
+      vid.autoAdvance = autoAdvance;
+      const data = VIDEO_PARTS[partNum];
+      data.slides.forEach(s => {
+        if (s.bg) preloadVideoImage(s.bg);
+        if (s.asset) preloadVideoImage(s.asset);
+      });
+      vid.total = data.slides.length * 5.2;
+      vid.elapsed = 0; vid.lastSlide = -1; vid.playing = true;
+      document.getElementById("video-modal-title").textContent = data.title;
+      document.getElementById("btn-video-play").textContent = "⏸ 暫停";
+      document.getElementById("btn-video-continue").textContent =
+        partNum === 3 ? "🏆 全書通關・翻閱錯題簿" : `繼續第 ${partNum + 1} 部 ▶`;
+      document.getElementById("modal-video").classList.add("active");
+      startVideoBGM();
+      vid.lastTs = performance.now();
+      cancelAnimationFrame(vid.raf);
+      vid.raf = requestAnimationFrame(videoLoop);
+    }
+
+    function stopVideo() {
+      vid.playing = false;
+      cancelAnimationFrame(vid.raf);
+      clearInterval(vid.bgmTimer);
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    }
+
+    function startVideoBGM() {
+      clearInterval(vid.bgmTimer);
+      if (!vid.bgm || Sound.muted) return;
+      const scale = [261.6, 293.7, 329.6, 392.0, 440.0, 523.3];
+      let step = 0;
+      vid.bgmTimer = setInterval(() => {
+        if (!vid.playing || !vid.bgm) return;
+        Sound.guzheng(scale[step % scale.length]);
+        step += (step % 3 === 0 ? 2 : 1);
+      }, 650);
+    }
+
+    function videoLoop(ts) {
+      if (!vid.playing) return;
+      const dt = (ts - vid.lastTs) / 1000;
+      vid.lastTs = ts;
+      vid.elapsed += dt * vid.speed;
+      if (vid.elapsed >= vid.total) {
+        vid.elapsed = vid.total;
+        vid.playing = false;
+        document.getElementById("btn-video-play").textContent = "↻ 重播";
+        clearInterval(vid.bgmTimer);
+      }
+      renderVideoFrame();
+      if (vid.playing) vid.raf = requestAnimationFrame(videoLoop);
+    }
+
+    function wrapText(ctx, text, x, y, maxW, lineH) {
+      let line = "";
+      for (let i = 0; i < text.length; i++) {
+        const test = line + text[i];
+        if (ctx.measureText(test).width > maxW && i > 0) {
+          ctx.fillText(line, x, y); line = text[i]; y += lineH;
+        } else { line = test; }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    function renderVideoFrame() {
+      const data = VIDEO_PARTS[vid.part];
+      const dur = 5.2;
+      const idx = Math.min(data.slides.length - 1, Math.floor(vid.elapsed / dur));
+      const localT = (vid.elapsed - idx * dur) / dur;
+      const s = data.slides[idx];
+
+      document.getElementById("video-scrubber").value = Math.floor((vid.elapsed / vid.total) * 1000);
+      const fmt = sec => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+      document.getElementById("video-timer").textContent = `${fmt(vid.elapsed)} / ${fmt(vid.total)}`;
+
+      if (idx !== vid.lastSlide) {
+        vid.lastSlide = idx;
+        const sub = s.type === "title" ? `${s.heading}，${s.sub}`
+          : s.type === "cg" ? `${s.num}：${s.title}。${s.sub}`
+          : `人物性格歸納：${s.name}，特點為${s.traits.join("、")}。`;
+        document.getElementById("video-subtitle").textContent = sub;
+        if (vid.tts && window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(sub);
+          u.lang = "zh-HK"; u.rate = vid.speed;
+          window.speechSynthesis.speak(u);
+        }
+      }
+
+      const W = 960, H = 540;
+      vidCtx.clearRect(0, 0, W, H);
+      const bgImg = vidImgCache[s.bg];
+      if (bgImg) {
+        const sc = Math.max(W / bgImg.width, H / bgImg.height) * (1.0 + localT * 0.04);
+        const dw = bgImg.width * sc, dh = bgImg.height * sc;
+        vidCtx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        vidCtx.fillStyle = "rgba(11,8,6,0.58)";
+        vidCtx.fillRect(0, 0, W, H);
+      } else {
+        const g = vidCtx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, "#24170f"); g.addColorStop(1, "#0b0806");
+        vidCtx.fillStyle = g; vidCtx.fillRect(0, 0, W, H);
+      }
+
+      vidCtx.save();
+      vidCtx.globalAlpha = Math.min(1, localT * 4.5);
+      if (s.type === "title") {
+        vidCtx.fillStyle = "#E8C96D"; vidCtx.font = "900 66px 'Ma Shan Zheng'"; vidCtx.textAlign = "center";
+        vidCtx.fillText(s.heading, W / 2, H / 2 - 12);
+        vidCtx.fillStyle = "#EAE0CC"; vidCtx.font = "600 24px 'Noto Serif TC'";
+        vidCtx.fillText(s.sub, W / 2, H / 2 + 42);
+      } else if (s.type === "cg") {
+        vidCtx.fillStyle = "#991B1B"; vidCtx.fillRect(60, 56, 200, 36);
+        vidCtx.fillStyle = "#EAE0CC"; vidCtx.font = "700 19px 'Noto Serif TC'"; vidCtx.textAlign = "left";
+        vidCtx.fillText(`情節回顧｜${s.num}`, 72, 80);
+        vidCtx.fillStyle = "#E8C96D"; vidCtx.font = "900 36px 'Ma Shan Zheng'";
+        vidCtx.fillText(s.title, 60, 140);
+        vidCtx.fillStyle = "rgba(17,13,10,0.82)"; vidCtx.fillRect(60, 175, 840, 145);
+        vidCtx.strokeStyle = "#C59B27"; vidCtx.lineWidth = 2; vidCtx.strokeRect(60, 175, 840, 145);
+        vidCtx.fillStyle = "#EAE0CC"; vidCtx.font = "600 22px 'Noto Serif TC'";
+        wrapText(vidCtx, s.sub, 86, 232, 788, 38);
+      } else if (s.type === "char") {
+        vidCtx.fillStyle = "#C59B27"; vidCtx.font = "700 20px 'Noto Serif TC'"; vidCtx.textAlign = "left";
+        vidCtx.fillText("★ 階段二：人物性格與寫作手法歸納", 60, 72);
+        vidCtx.fillStyle = "#EAE0CC"; vidCtx.font = "900 50px 'Ma Shan Zheng'";
+        vidCtx.fillText(s.name, 60, 134);
+        let px = 60;
+        s.traits.forEach(t => {
+          const tw = t.length * 22 + 24;
+          vidCtx.fillStyle = "#991B1B"; vidCtx.fillRect(px, 156, tw, 36);
+          vidCtx.strokeStyle = "#C59B27"; vidCtx.strokeRect(px, 156, tw, 36);
+          vidCtx.fillStyle = "#EAE0CC"; vidCtx.font = "700 18px 'Noto Serif TC'";
+          vidCtx.fillText(t, px + 12, 180);
+          px += tw + 10;
+        });
+        vidCtx.fillStyle = "#E8C96D"; vidCtx.font = "600 20px 'Noto Serif TC'";
+        wrapText(vidCtx, `寫作手法：${s.tech}`, 60, 240, 560, 34);
+        vidCtx.fillStyle = "#EAE0CC"; vidCtx.font = "600 20px 'Noto Serif TC'";
+        wrapText(vidCtx, `原文例證：${s.quote}`, 60, 330, 560, 34);
+        const cImg = vidImgCache[s.asset];
+        if (cImg) {
+          vidCtx.drawImage(cImg, 640, 65, 280, 390);
+        }
+      }
+      vidCtx.restore();
+    }
+
+    /* =========================================================
+       13. 事件綁定與啟動
+       ========================================================= */
+    function bindEvents() {
+      // 首頁
+      document.getElementById("btn-start-game").addEventListener("click", () => {
+        Sound.init();
+        document.getElementById("title-screen").classList.remove("active");
+        renderRound(0);
+      });
+      document.getElementById("btn-title-assets").addEventListener("click", () => {
+        renderAssetGrid();
+        document.getElementById("modal-assets").classList.add("active");
+      });
+      document.getElementById("btn-title-clue").addEventListener("click", () => {
+        document.getElementById("modal-clue-menu").classList.add("active");
+      });
+      document.getElementById("btn-title-mistakes").addEventListener("click", () => {
+        renderMistakesModal();
+        document.getElementById("modal-mistakes").classList.add("active");
+      });
+
+      // 頂部 HUD
+      document.getElementById("btn-open-clue-menu").addEventListener("click", () => {
+        document.getElementById("modal-clue-menu").classList.add("active");
+      });
+      document.getElementById("btn-open-dossier").addEventListener("click", () => {
+        renderDossierTab("evidence");
+        document.getElementById("modal-dossier").classList.add("active");
+      });
+      document.getElementById("btn-open-mistakes").addEventListener("click", () => {
+        state.clearConfirmArmed = false;
+        document.getElementById("btn-clear-mistakes").textContent = "清空記錄";
+        renderMistakesModal();
+        document.getElementById("modal-mistakes").classList.add("active");
+      });
+      document.getElementById("btn-open-video").addEventListener("click", () => {
+        openVideoSummary(ROUNDS[state.roundIdx].part, false);
+      });
+      document.getElementById("btn-open-drawer").addEventListener("click", () => {
+        renderChapterDrawer();
+        document.getElementById("chapter-drawer").classList.add("open");
+      });
+      document.getElementById("btn-close-drawer").addEventListener("click", () => {
+        document.getElementById("chapter-drawer").classList.remove("open");
+      });
+      document.getElementById("btn-open-assets").addEventListener("click", () => {
+        renderAssetGrid();
+        document.getElementById("modal-assets").classList.add("active");
+      });
+      document.getElementById("btn-toggle-mute").addEventListener("click", e => {
+        Sound.muted = !Sound.muted;
+        e.target.textContent = Sound.muted ? "🔇 靜音" : "🔊 音效";
+      });
+
+      // 對話框工具
+      el.dialogueText.addEventListener("click", finishTyping);
+      document.getElementById("btn-press").addEventListener("click", () => {
+        triggerDrama("大王且慢！", false);
+        el.pressHint.classList.toggle("visible");
+      });
+      document.getElementById("btn-collapse").addEventListener("click", e => {
+        const col = el.bottomContainer.classList.toggle("collapsed");
+        e.target.textContent = col ? "👁️ 展開對話" : "👁️ 隱藏對話";
+      });
+
+      // 答對進入下一回
+      el.btnNextRound.addEventListener("click", () => {
+        const r = ROUNDS[state.roundIdx];
+        if (r.id === 10 || r.id === 16 || r.id === 20) {
+          openVideoSummary(r.part, true);
+        } else {
+          renderRound(state.roundIdx + 1);
+        }
+      });
+
+      // 答錯重新審度
+      document.getElementById("btn-wrong-retry").addEventListener("click", () => {
+        document.getElementById("modal-wrong").classList.remove("active");
+      });
+
+      // 搜證控制
+      document.getElementById("btn-clue-hint").addEventListener("click", () => {
+        clueState.rippleUntil = performance.now() + 2800;
+        Sound.chime();
+        showToast("已標示金色提示波紋，請將放大鏡移至閃光處！");
+      });
+      document.getElementById("btn-close-clue").addEventListener("click", closeClueScene);
+
+      // Game Over
+      document.getElementById("btn-retry-round").addEventListener("click", () => {
+        cancelAnimationFrame(goAnimId);
+        document.getElementById("gameover-screen").classList.remove("active");
+        state.hp = state.maxHp;
+        renderJadeHP();
+        renderRound(state.roundIdx);
+      });
+      document.getElementById("btn-gameover-mistakes").addEventListener("click", () => {
+        renderMistakesModal();
+        document.getElementById("modal-mistakes").classList.add("active");
+      });
+      document.getElementById("btn-restart-all").addEventListener("click", () => {
+        cancelAnimationFrame(goAnimId);
+        document.getElementById("gameover-screen").classList.remove("active");
+        state.hp = state.maxHp;
+        state.solvedClues = { zhangtai: false, jade: false, mianchi: false };
+        renderJadeHP();
+        renderRound(0);
+      });
+
+      // 錯題簿二次確認清空
+      document.getElementById("btn-clear-mistakes").addEventListener("click", e => {
+        if (!state.clearConfirmArmed) {
+          state.clearConfirmArmed = true;
+          e.target.textContent = "再點確認清空";
+          setTimeout(() => { state.clearConfirmArmed = false; e.target.textContent = "清空記錄"; }, 3000);
+        } else {
+          state.mistakes = [];
+          saveMistakes();
+          renderMistakesModal();
+          state.clearConfirmArmed = false;
+          e.target.textContent = "清空記錄";
+          showToast("已清空錯題簿記錄。");
+        }
+      });
+
+      // 素材管理拖放
+      const dz = document.getElementById("asset-drop-zone");
+      const bi = document.getElementById("batch-file-input");
+      dz.addEventListener("click", () => bi.click());
+      bi.addEventListener("change", e => handleBatchFiles(e.target.files));
+      dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", e => {
+        e.preventDefault(); dz.classList.remove("dragover");
+        handleBatchFiles(e.dataTransfer.files);
+      });
+      const blendCb = document.getElementById("toggle-blend-soft");
+      blendCb.checked = state.blendSoft;
+      blendCb.addEventListener("change", e => {
+        state.blendSoft = e.target.checked;
+        localStorage.setItem("lp_21_blend", state.blendSoft ? "1" : "0");
+        el.charLeft.classList.toggle("blend-soft", state.blendSoft);
+        el.charRight.classList.toggle("blend-soft", state.blendSoft);
+      });
+      document.getElementById("btn-reset-assets").addEventListener("click", async () => {
+        await clearCustomAssets();
+        renderAssetGrid();
+        renderRound(state.roundIdx);
+        showToast("已重設預設路徑（自動相容 ./assets/ 與 ./images/）。");
+      });
+
+      // 影片播放器控制（支援 0.75x / 1.0x / 1.5x 倍速）
+      document.getElementById("btn-video-play").addEventListener("click", e => {
+        vid.playing = !vid.playing;
+        e.target.textContent = vid.playing ? "⏸ 暫停" : "▶ 播放";
+        if (vid.playing) {
+          if (vid.elapsed >= vid.total) vid.elapsed = 0;
+          vid.lastTs = performance.now();
+          startVideoBGM();
+          vid.raf = requestAnimationFrame(videoLoop);
+        } else { clearInterval(vid.bgmTimer); }
+      });
+      document.getElementById("btn-video-speed").addEventListener("click", e => {
+        vid.speed = vid.speed === 0.75 ? 1 : (vid.speed === 1 ? 1.5 : 0.75);
+        e.target.textContent = `${vid.speed.toFixed(2).replace(/\.00$/, ".0")}x`;
+      });
+      document.getElementById("btn-video-bgm").addEventListener("click", e => {
+        vid.bgm = !vid.bgm;
+        e.target.textContent = `🎵 古箏：${vid.bgm ? "開" : "關"}`;
+        if (vid.bgm && vid.playing) startVideoBGM(); else clearInterval(vid.bgmTimer);
+      });
+      document.getElementById("btn-video-tts").addEventListener("click", e => {
+        vid.tts = !vid.tts;
+        e.target.textContent = `🗣️ 粵語旁白：${vid.tts ? "開" : "關"}`;
+        if (!vid.tts && window.speechSynthesis) window.speechSynthesis.cancel();
+      });
+      document.getElementById("video-scrubber").addEventListener("input", e => {
+        vid.elapsed = (e.target.value / 1000) * vid.total;
+        renderVideoFrame();
+      });
+      document.getElementById("btn-close-video").addEventListener("click", () => {
+        stopVideo();
+        document.getElementById("modal-video").classList.remove("active");
+      });
+      document.getElementById("btn-video-continue").addEventListener("click", () => {
+        stopVideo();
+        document.getElementById("modal-video").classList.remove("active");
+        if (vid.autoAdvance) {
+          if (vid.part === 1) renderRound(10);
+          else if (vid.part === 2) renderRound(16);
+          else {
+            renderMistakesModal();
+            document.getElementById("modal-mistakes").classList.add("active");
+          }
+        }
+      });
+
+      // 通用彈窗關閉
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById(btn.dataset.close).classList.remove("active");
+        });
+      });
+
+      window.addEventListener("resize", resizeCanvases);
+    }
+
+    window.onload = async function () {
+      await loadSavedAssets();
+      resizeCanvases();
+      animateParticles();
+      renderJadeHP();
+      saveMistakes();
+      renderChapterDrawer();
+      bindEvents();
+    };
+  </script>
+</body>
+</html>
